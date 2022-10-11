@@ -48,7 +48,7 @@ export class ClientConfig implements INodeType {
 				displayName: 'Protocol',
 				name: 'protocol',
 				type: 'string',
-				default: '',
+				default: 'https',
 				placeholder: 'https',
 				description: 'The protocol to use in requests made to the host',
 				required: true,
