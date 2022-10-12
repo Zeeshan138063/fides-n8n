@@ -1,0 +1,204 @@
+{
+  "name": "Zendesk",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Start",
+      "type": "n8n-nodes-base.start",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "url": "=https://ethyca-test.zendesk.com/api/v2/users/{{$json[\"id\"]}}/tickets/requested.json",
+        "options": {},
+        "queryParametersUi": {
+          "parameter": [
+            {
+              "name": "page[size]",
+              "value": "10"
+            },
+            {},
+            {}
+          ]
+        }
+      },
+      "name": "GET tickets",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [
+        880,
+        420
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "1",
+          "name": "Zendesk Authentication"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "=tickets",
+        "options": {}
+      },
+      "name": "tickets",
+      "type": "n8n-nodes-base.itemLists",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "identities",
+        "options": {}
+      },
+      "name": "user_identities",
+      "type": "n8n-nodes-base.itemLists",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "users",
+        "options": {}
+      },
+      "name": "user_list",
+      "type": "n8n-nodes-base.itemLists",
+      "typeVersion": 1,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "url": "=https://ethyca-test.zendesk.com/api/v2/users/search.json?query=connectors+zendesk+sar@ethyca.com {{$node[\"GET user_identities\"].parameter[\"allowUnauthorizedCerts\"]}}",
+        "jsonParameters": "={{false}} {{undefined}}",
+        "options": {
+          "ignoreResponseCode": true
+        }
+      },
+      "name": "users",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "1",
+          "name": "Zendesk Authentication"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "url": "=https://ethyca-test.zendesk.com/api/v2/users/{{$json[\"id\"]}}/identities.json",
+        "options": {},
+        "queryParametersUi": {
+          "parameter": [
+            {
+              "name": "page[size]",
+              "value": "10"
+            }
+          ]
+        }
+      },
+      "name": "GET user_identities",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [
+        880,
+        160
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "1",
+          "name": "Zendesk Authentication"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "user_list": {
+      "main": [
+        [
+          {
+            "node": "GET user_identities",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "GET tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "users": {
+      "main": [
+        [
+          {
+            "node": "user_list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET tickets": {
+      "main": [
+        [
+          {
+            "node": "tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET user_identities": {
+      "main": [
+        [
+          {
+            "node": "user_identities",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "id": 1,
+  "tags": []
+}
