@@ -1755,3 +1755,21 @@ export type PublicInstalledNode = {
 export interface NodeExecutionWithMetadata extends INodeExecutionData {
 	pairedItem: IPairedItemData | IPairedItemData[];
 }
+
+export interface FidesClientConfig extends IDataObject{
+	protocol: string,
+	host: string,
+	authentication: FidesAuthentication,
+}
+
+
+export function instanceOfClientConfig(executionData: IDataObject): executionData is FidesClientConfig {
+	return (executionData as FidesClientConfig).protocol !== undefined;
+  }
+
+export interface FidesAuthentication{
+	type: string,
+	username?: string,
+	password?: string,
+	token?: string
+}

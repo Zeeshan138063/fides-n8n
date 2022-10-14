@@ -8,6 +8,9 @@ import {
 	IOAuth2Options,
 	NodeApiError,
 	NodeOperationError,
+	FidesClientConfig,
+	FidesAuthentication,
+	instanceOfClientConfig,
 } from 'n8n-workflow';
 
 import { OptionsWithUri } from 'request';
@@ -315,12 +318,12 @@ export class HttpRequest implements INodeType {
 				description: 'The request method to use',
 			},
 			{
-				displayName: 'URL',
-				name: 'url',
+				displayName: 'Path',
+				name: 'path',
 				type: 'string',
 				default: '',
-				placeholder: 'http://example.com/index.html',
-				description: 'The URL to make the request to',
+				placeholder: '/url_path',
+				description: 'The URL path to make the request to. This value is appended to the base `host` configured in the workspace\'s Client Config node',
 				required: true,
 			},
 			{
@@ -730,6 +733,17 @@ export class HttpRequest implements INodeType {
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		const items = this.getInputData();
+		const client_configs = items.filter(item => instanceOfClientConfig(item.json)).map(item => item.json as FidesClientConfig)
+		if (client_configs.length != 1){
+			throw new NodeOperationError(
+				this.getNode(),
+				'Exactly one client config must be provided!',
+			);
+		}
+		const client_config: FidesClientConfig = client_configs[0]
+		const protocol = client_config.protocol
+		const host = client_config.host
+		const auth: FidesAuthentication = client_config.authentication
 
 		const fullReponseProperties = ['body', 'headers', 'statusCode', 'statusMessage'];
 
@@ -809,7 +823,7 @@ export class HttpRequest implements INodeType {
 			const parametersAreJson = this.getNodeParameter('jsonParameters', itemIndex) as boolean;
 
 			const options = this.getNodeParameter('options', itemIndex, {}) as IDataObject;
-			const url = this.getNodeParameter('url', itemIndex) as string;
+			const path = this.getNodeParameter('path', itemIndex) as string;
 
 			const isBatchingEnabled = options.batchSize as number >= 0 && options.batchInterval as number > 0;
 
@@ -823,6 +837,7 @@ export class HttpRequest implements INodeType {
 
 			const fullResponse = !!options.fullResponse as boolean;
 
+			const url = ( protocol + "://" + host + path)
 			requestOptions = {
 				headers: {},
 				method: requestMethod,
@@ -834,6 +849,7 @@ export class HttpRequest implements INodeType {
 					false,
 				) as boolean,
 			};
+
 
 			if (fullResponse === true) {
 				// @ts-ignore
@@ -1068,13 +1084,26 @@ export class HttpRequest implements INodeType {
 				requestOptions.headers['Content-Type'] = options.bodyContentCustomMimeType;
 			}
 
+			/***
+			// TODO: make the below a lot cleaner.
+			// this is just a placeholder for now to prove that we can grab the credentials
+			// from the client config that's been passed in, and inject them into the HTTP request
+			*/
+
 			// Add credentials if any are set
-			if (httpBasicAuth !== undefined) {
+			if (auth.type === 'basic') {
 				requestOptions.auth = {
-					user: httpBasicAuth.user as string,
-					pass: httpBasicAuth.password as string,
+					user: auth.username as string,
+					pass: auth.password as string,
 				};
 			}
+			if (auth.type === 'bearer') {
+				requestOptions.auth = {
+					bearer: auth.token as string,
+				};
+			}
+
+
 			if (httpHeaderAuth !== undefined) {
 				requestOptions.headers![httpHeaderAuth.name as string] = httpHeaderAuth.value;
 			}
@@ -1162,7 +1191,6 @@ export class HttpRequest implements INodeType {
 				const additionalOAuth2Options = oAuth2Options[nodeCredentialType];
 
 				// service-specific cred: OAuth1, OAuth2, plain
-
 				const requestWithAuthentication = this.helpers.requestWithAuthentication.call(
 						this,
 						nodeCredentialType,
@@ -1203,141 +1231,65 @@ export class HttpRequest implements INodeType {
 			response = response.value;
 
 			const options = this.getNodeParameter('options', itemIndex, {}) as IDataObject;
-			const url = this.getNodeParameter('url', itemIndex) as string;
+			// const url = this.getNodeParameter('url', itemIndex) as string;
 
 			const fullResponse = !!options.fullResponse as boolean;
 
-			if (responseFormat === 'file') {
-				const dataPropertyName = this.getNodeParameter('dataPropertyName', 0) as string;
 
-				const newItem: INodeExecutionData = {
-					json: {},
-					binary: {},
+			// responseFormat: 'json'
+			if (fullResponse === true) {
+				const returnItem: IDataObject = {};
+				for (const property of fullReponseProperties) {
+					returnItem[property] = response![property];
+				}
+
+				if (responseFormat === 'json' && typeof returnItem.body === 'string') {
+					try {
+						returnItem.body = JSON.parse(returnItem.body);
+					} catch (error) {
+						throw new NodeOperationError(
+							this.getNode(),
+							'Response body is not valid JSON. Change "Response Format" to "String"',
+							{ itemIndex },
+						);
+					}
+				}
+
+				returnItems.push({
+					json: returnItem,
 					pairedItem: {
 						item: itemIndex,
 					},
-				};
-
-				if (items[itemIndex].binary !== undefined) {
-					// Create a shallow copy of the binary data so that the old
-					// data references which do not get changed still stay behind
-					// but the incoming data does not get changed.
-					// @ts-ignore
-					Object.assign(newItem.binary, items[itemIndex].binary);
-				}
-
-				const fileName = url.split('/').pop();
-
-				if (fullResponse === true) {
-					const returnItem: IDataObject = {};
-					for (const property of fullReponseProperties) {
-						if (property === 'body') {
-							continue;
-						}
-						returnItem[property] = response![property];
-					}
-
-					newItem.json = returnItem;
-
-					newItem.binary![dataPropertyName] = await this.helpers.prepareBinaryData(
-						response!.body,
-						fileName,
-					);
-				} else {
-					newItem.json = items[itemIndex].json;
-
-					newItem.binary![dataPropertyName] = await this.helpers.prepareBinaryData(
-						response!,
-						fileName,
-					);
-				}
-
-				returnItems.push(newItem);
-			} else if (responseFormat === 'string') {
-				const dataPropertyName = this.getNodeParameter('dataPropertyName', 0) as string;
-
-				if (fullResponse === true) {
-					const returnItem: IDataObject = {};
-					for (const property of fullReponseProperties) {
-						if (property === 'body') {
-							returnItem[dataPropertyName] = response![property];
-							continue;
-						}
-
-						returnItem[property] = response![property];
-					}
-					returnItems.push({
-						json: returnItem,
-						pairedItem: {
-							item: itemIndex,
-						},
-					});
-				} else {
-					returnItems.push({
-						json: {
-							[dataPropertyName]: response,
-						},
-						pairedItem: {
-							item: itemIndex,
-						},
-					});
-				}
+				});
 			} else {
-				// responseFormat: 'json'
-				if (fullResponse === true) {
-					const returnItem: IDataObject = {};
-					for (const property of fullReponseProperties) {
-						returnItem[property] = response![property];
-					}
-
-					if (responseFormat === 'json' && typeof returnItem.body === 'string') {
-						try {
-							returnItem.body = JSON.parse(returnItem.body);
-						} catch (error) {
-							throw new NodeOperationError(
-								this.getNode(),
-								'Response body is not valid JSON. Change "Response Format" to "String"',
-								{ itemIndex },
-							);
-						}
-					}
-
-					returnItems.push({
-						json: returnItem,
-						pairedItem: {
-							item: itemIndex,
-						},
-					});
-				} else {
-					if (responseFormat === 'json' && typeof response === 'string') {
-						try {
-							response = JSON.parse(response);
-						} catch (error) {
-							throw new NodeOperationError(
-								this.getNode(),
-								'Response body is not valid JSON. Change "Response Format" to "String"',
-								{ itemIndex },
-							);
-						}
-					}
-
-					if (options.splitIntoItems === true && Array.isArray(response)) {
-						response.forEach((item) =>
-							returnItems.push({
-								json: item,
-								pairedItem: {
-									item: itemIndex,
-								},
-							}),
+				if (responseFormat === 'json' && typeof response === 'string') {
+					try {
+						response = JSON.parse(response);
+					} catch (error) {
+						throw new NodeOperationError(
+							this.getNode(),
+							'Response body is not valid JSON. Change "Response Format" to "String"',
+							{ itemIndex },
 						);
-					} else {
+					}
+				}
+
+				if (options.splitIntoItems === true && Array.isArray(response)) {
+					response.forEach((item) =>
 						returnItems.push({
-							json: response,
+							json: item,
 							pairedItem: {
 								item: itemIndex,
 							},
-						});
-					}
+						}),
+					);
+				} else {
+					returnItems.push({
+						json: response,
+						pairedItem: {
+							item: itemIndex,
+						},
+					});
 				}
 			}
 		}
