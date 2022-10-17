@@ -16,6 +16,9 @@
 import { get, isEqual } from 'lodash';
 
 import {
+	FidesClientConfig,
+	FidesConnectorParams,
+	FidesNodeConfigExecutionData,
 	IContextObject,
 	INode,
 	INodeCredentialDescription,
@@ -31,6 +34,9 @@ import {
 	INodePropertyRegexValidation,
 	INodeType,
 	INodeVersionedType,
+	instanceOfClientConfig,
+	instanceOfConnectorParams,
+	instanceOfNodeConfigExecutionData,
 	IParameterDependencies,
 	IRunExecutionData,
 	IWebhookData,
@@ -38,6 +44,7 @@ import {
 	NodeParameterValue,
 	WebhookHttpMethod,
 } from './Interfaces';
+import { NodeOperationError } from './NodeErrors';
 
 import type { Workflow } from './Workflow';
 
@@ -1453,4 +1460,51 @@ export function getVersionedNodeTypeAll(object: INodeVersionedType | INodeType):
 
 export function isNodeTypeVersioned(object: INodeVersionedType | INodeType): boolean {
 	return !!('getNodeType' in object);
+}
+
+
+/**
+* Fides utility to retrieve the `FidesClientConfig` data object from an input array of `INodeExecutionData`
+* @param {INodeExecutionData[]} inputData
+*/
+export function getClientConfig(inputData: INodeExecutionData[], node: INode): FidesClientConfig {
+	const clientConfigs = inputData.filter(item => instanceOfClientConfig(item.json)).map(item => item.json as FidesClientConfig)
+		if (clientConfigs.length != 1){
+			throw new NodeOperationError(
+				node,
+				'Exactly one client config object must be provided.',
+			);
+		}
+		return clientConfigs[0] as FidesClientConfig
+}
+
+/**
+* Fides utility to retrieve the `FidesConnectorParams` data object from an input array of `INodeExecutionData`
+* @param {INodeExecutionData[]} inputData
+*/
+export function getConnectorParams(inputData: INodeExecutionData[], node: INode): FidesConnectorParams {
+	const connectorParams = inputData.filter(item => instanceOfConnectorParams(item.json)).map(item => item.json as FidesConnectorParams)
+		if (connectorParams.length != 1){
+			throw new NodeOperationError(
+				node,
+				'Exactly one connector parameters object must be provided.',
+			);
+		}
+		return connectorParams[0] as FidesConnectorParams
+}
+
+/**
+* Fides utility to retrieve the `FidesNodeConfigExecutionData` data object from an input array of `INodeExecutionData`
+* @param {INodeExecutionData[]} inputData
+*/
+export function getFidesNodeConfigExecutionData(inputData: INodeExecutionData[], node: INode): FidesNodeConfigExecutionData {
+	const nodeConfigs = inputData.filter(item => instanceOfNodeConfigExecutionData(item)).map(item => item as FidesNodeConfigExecutionData)
+	if (nodeConfigs.length != 1){
+		throw new NodeOperationError(
+			node,
+			'Exactly one node config must be provided',
+		);
+	} else {
+		return nodeConfigs[0]
+	}
 }

@@ -5,6 +5,10 @@ import {
 	INodeTypeDescription,
 	FidesClientConfig,
 	FidesAuthentication,
+	NodeHelpers,
+	FidesConnectorParams,
+	FidesNodeConfig,
+	FidesNodeConfigExecutionData,
 } from 'n8n-workflow';
 
 interface OptionData {
@@ -120,31 +124,46 @@ export class ClientConfig implements INodeType {
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		let returnItems: INodeExecutionData[] = [];
+		console.log(this.getInputData())
+		// this is a dumb temporary workaround for now, since we don't have connector params in our framework yet
+		let connectorParamsMocked: FidesConnectorParams = {
+			params: [],
+			fidesConnectorParams: true
+		}
+		this.getInputData().push({
+			"json": connectorParamsMocked
+		})
+
+		let connectorParams: FidesConnectorParams = NodeHelpers.getConnectorParams(this.getInputData(), this.getNode())
 
 		const authentication_param = this.getNodeParameter('authentication', 0) as string
-		let auth: FidesAuthentication = {
-			"type": authentication_param
-		}
+		let auth: FidesAuthentication = {}
 		if (authentication_param == 'basic'){
-			auth.username = this.getNodeParameter('username', 0) as string
-			auth.password = this.getNodeParameter('password', 0) as string
+			auth.basicAuth = {
+				"username": this.getNodeParameter('username', 0) as string,
+				"password": this.getNodeParameter('password', 0) as string,
+			}
 		} else if (authentication_param == 'bearer'){
-			auth.token = this.getNodeParameter('token', 0) as string
+			auth.bearerAuth = {
+				"token": this.getNodeParameter('token', 0) as string,
+			}
 		}
 
-		var payload: FidesClientConfig = {
+		let clientConfig: FidesClientConfig = {
 			"protocol": this.getNodeParameter('protocol', 0) as string,
 			"host": this.getNodeParameter('host', 0) as string,
 			"authentication": auth,
+			fidesClientConfig: true,
 		}
 
-		const newItem: INodeExecutionData = {
-			fidesMeta: {"nodeType": "clientConfig"},
-			json: payload,
-			binary: {},
-			pairedItem: {
-				item: 1,
-			},
+		let nodeConfig: FidesNodeConfig = {
+			"connectorParams" : connectorParams,
+			"clientConfig" : clientConfig,
+		}
+
+		const newItem: FidesNodeConfigExecutionData = {
+			json: {},
+			fidesNodeConfig: nodeConfig,
 		};
 		returnItems.push(newItem)
 		return this.prepareOutputData(returnItems);
