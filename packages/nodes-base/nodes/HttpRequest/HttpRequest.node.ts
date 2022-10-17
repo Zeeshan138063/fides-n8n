@@ -39,241 +39,8 @@ export class HttpRequest implements INodeType {
 		inputs: ['main'],
 		outputs: ['main'],
 		credentials: [
-			// ----------------------------------
-			//            v2 creds
-			// ----------------------------------
-			{
-				name: 'httpBasicAuth',
-				required: true,
-				displayOptions: {
-					show: {
-						authentication: ['httpBasicAuth'],
-						'@version': [2],
-					},
-				},
-			},
-			{
-				name: 'httpDigestAuth',
-				required: true,
-				displayOptions: {
-					show: {
-						authentication: ['httpDigestAuth'],
-						'@version': [2],
-					},
-				},
-			},
-			{
-				name: 'httpHeaderAuth',
-				required: true,
-				displayOptions: {
-					show: {
-						authentication: ['httpHeaderAuth'],
-						'@version': [2],
-					},
-				},
-			},
-			{
-				name: 'httpQueryAuth',
-				required: true,
-				displayOptions: {
-					show: {
-						authentication: ['httpQueryAuth'],
-						'@version': [2],
-					},
-				},
-			},
-			{
-				name: 'oAuth1Api',
-				required: true,
-				displayOptions: {
-					show: {
-						authentication: ['oAuth1Api'],
-						'@version': [2],
-					},
-				},
-			},
-			{
-				name: 'oAuth2Api',
-				required: true,
-				displayOptions: {
-					show: {
-						authentication: ['oAuth2Api'],
-						'@version': [2],
-					},
-				},
-			},
-			// ----------------------------------
-			//            v1 creds
-			// ----------------------------------
-			{
-				name: 'httpBasicAuth',
-				required: true,
-				displayOptions: {
-					show: {
-						authentication: ['basicAuth'],
-						'@version': [1],
-					},
-				},
-			},
-			{
-				name: 'httpDigestAuth',
-				required: true,
-				displayOptions: {
-					show: {
-						authentication: ['digestAuth'],
-						'@version': [1],
-					},
-				},
-			},
-			{
-				name: 'httpHeaderAuth',
-				required: true,
-				displayOptions: {
-					show: {
-						authentication: ['headerAuth'],
-						'@version': [1],
-					},
-				},
-			},
-			{
-				name: 'httpQueryAuth',
-				required: true,
-				displayOptions: {
-					show: {
-						authentication: ['queryAuth'],
-						'@version': [1],
-					},
-				},
-			},
-			{
-				name: 'oAuth1Api',
-				required: true,
-				displayOptions: {
-					show: {
-						authentication: ['oAuth1'],
-						'@version': [1],
-					},
-				},
-			},
-			{
-				name: 'oAuth2Api',
-				required: true,
-				displayOptions: {
-					show: {
-						authentication: ['oAuth2'],
-					},
-				},
-			},
 		],
 		properties: [
-			// ----------------------------------
-			//           v2 params
-			// ----------------------------------
-			{
-				displayName: 'Authentication',
-				name: 'authentication',
-				noDataExpression: true,
-				type: 'options',
-				required: true,
-				options: [
-					{
-						name: 'None',
-						value: 'none',
-					},
-					{
-						name: 'Predefined Credential Type',
-						value: 'predefinedCredentialType',
-						description:
-							"We've already implemented auth for many services so that you don't have to set it up manually",
-					},
-					{
-						name: 'Generic Credential Type',
-						value: 'genericCredentialType',
-						description: 'Fully customizable. Choose between basic, header, OAuth2, etc.',
-					},
-				],
-				default: 'none',
-				displayOptions: {
-					show: {
-						'@version': [2],
-					},
-				},
-			},
-			{
-				displayName: 'Credential Type',
-				name: 'nodeCredentialType',
-				type: 'credentialsSelect',
-				noDataExpression: true,
-				required: true,
-				default: '',
-				credentialTypes: ['extends:oAuth2Api', 'extends:oAuth1Api', 'has:authenticate'],
-				displayOptions: {
-					show: {
-						authentication: ['predefinedCredentialType'],
-						'@version': [2],
-					},
-				},
-			},
-			{
-				displayName: 'Generic Auth Type',
-				name: 'genericAuthType',
-				type: 'credentialsSelect',
-				required: true,
-				default: '',
-				credentialTypes: ['has:genericAuth'],
-				displayOptions: {
-					show: {
-						authentication: ['genericCredentialType'],
-						'@version': [2],
-					},
-				},
-			},
-
-			// ----------------------------------
-			//           v1 params
-			// ----------------------------------
-			{
-				displayName: 'Authentication',
-				name: 'authentication',
-				type: 'options',
-				options: [
-					{
-						name: 'Basic Auth',
-						value: 'basicAuth',
-					},
-					{
-						name: 'Digest Auth',
-						value: 'digestAuth',
-					},
-					{
-						name: 'Header Auth',
-						value: 'headerAuth',
-					},
-					{
-						name: 'None',
-						value: 'none',
-					},
-					{
-						name: 'OAuth1',
-						value: 'oAuth1',
-					},
-					{
-						name: 'OAuth2',
-						value: 'oAuth2',
-					},
-					{
-						name: 'Query Auth',
-						value: 'queryAuth',
-					},
-				],
-				default: 'none',
-				description: 'The way to authenticate',
-				displayOptions: {
-					show: {
-						'@version': [1],
-					},
-				},
-			},
 
 			// ----------------------------------
 			//        versionless params
@@ -324,265 +91,7 @@ export class HttpRequest implements INodeType {
 				description: 'The URL path to make the request to. This value is appended to the base `host` configured in the workspace\'s Client Config node',
 				required: true,
 			},
-			{
-				displayName: 'Ignore SSL Issues',
-				name: 'allowUnauthorizedCerts',
-				type: 'boolean',
-				default: false,
-				// eslint-disable-next-line n8n-nodes-base/node-param-description-wrong-for-ignore-ssl-issues
-				description:
-					'Whether to download the response even if SSL certificate validation is not possible',
-			},
-			{
-				displayName: 'Response Format',
-				name: 'responseFormat',
-				type: 'options',
-				options: [
-					{
-						name: 'File',
-						value: 'file',
-					},
-					{
-						name: 'JSON',
-						value: 'json',
-					},
-					{
-						name: 'String',
-						value: 'string',
-					},
-				],
-				default: 'json',
-				description: 'The format in which the data gets returned from the URL',
-			},
-			{
-				displayName: 'Property Name',
-				name: 'dataPropertyName',
-				type: 'string',
-				default: 'data',
-				required: true,
-				displayOptions: {
-					show: {
-						responseFormat: ['string'],
-					},
-				},
-				description: 'Name of the property to which to write the response data',
-			},
-			{
-				displayName: 'Binary Property',
-				name: 'dataPropertyName',
-				type: 'string',
-				default: 'data',
-				required: true,
-				displayOptions: {
-					show: {
-						responseFormat: ['file'],
-					},
-				},
-				description: 'Name of the binary property to which to write the data of the read file',
-			},
-
-			{
-				displayName: 'JSON/RAW Parameters',
-				name: 'jsonParameters',
-				type: 'boolean',
-				default: false,
-				description:
-					'Whether the query and/or body parameter should be set via the value-key pair UI or JSON/RAW',
-			},
-
-			{
-				displayName: 'Options',
-				name: 'options',
-				type: 'collection',
-				placeholder: 'Add Option',
-				default: {},
-				options: [
-					{
-						displayName: 'Batch Interval',
-						name: 'batchInterval',
-						type: 'number',
-						typeOptions: {
-							minValue: 0,
-						},
-						default: 1000,
-						description: 'Time (in milliseconds) between each batch of requests. 0 for disabled.',
-					},
-					{
-						displayName: 'Batch Size',
-						name: 'batchSize',
-						type: 'number',
-						typeOptions: {
-							minValue: -1,
-						},
-						default: 50,
-						description:
-							'Input will be split in batches to throttle requests. -1 for disabled. 0 will be treated as 1.',
-					},
-					{
-						displayName: 'Body Content Type',
-						name: 'bodyContentType',
-						type: 'options',
-						displayOptions: {
-							show: {
-								'/requestMethod': ['PATCH', 'POST', 'PUT'],
-							},
-						},
-						options: [
-							{
-								name: 'JSON',
-								value: 'json',
-							},
-							{
-								name: 'RAW/Custom',
-								value: 'raw',
-							},
-							{
-								name: 'Form-Data Multipart',
-								value: 'multipart-form-data',
-							},
-							{
-								name: 'Form Urlencoded',
-								value: 'form-urlencoded',
-							},
-						],
-						default: 'json',
-						description: 'Content-Type to use to send body parameters',
-					},
-					{
-						displayName: 'Full Response',
-						name: 'fullResponse',
-						type: 'boolean',
-						default: false,
-						description: 'Whether to return the full reponse data instead of only the body',
-					},
-					{
-						displayName: 'Follow All Redirects',
-						name: 'followAllRedirects',
-						type: 'boolean',
-						default: false,
-						description: 'Whether to follow non-GET HTTP 3xx redirects',
-					},
-					{
-						displayName: 'Follow GET Redirect',
-						name: 'followRedirect',
-						type: 'boolean',
-						default: true,
-						description: 'Whether to follow GET HTTP 3xx redirects',
-					},
-					{
-						displayName: 'Ignore Response Code',
-						name: 'ignoreResponseCode',
-						type: 'boolean',
-						default: false,
-						description: 'Whether to succeeds also when status code is not 2xx',
-					},
-					{
-						displayName: 'MIME Type',
-						name: 'bodyContentCustomMimeType',
-						type: 'string',
-						default: '',
-						placeholder: 'text/xml',
-						description: 'Specify the mime type for raw/custom body type',
-						displayOptions: {
-							show: {
-								'/requestMethod': ['PATCH', 'POST', 'PUT'],
-							},
-						},
-					},
-					{
-						displayName: 'Proxy',
-						name: 'proxy',
-						type: 'string',
-						default: '',
-						placeholder: 'http://myproxy:3128',
-						description: 'HTTP proxy to use',
-					},
-					{
-						displayName: 'Split Into Items',
-						name: 'splitIntoItems',
-						type: 'boolean',
-						default: false,
-						description: 'Whether to output each element of an array as own item',
-						displayOptions: {
-							show: {
-								'/responseFormat': ['json'],
-							},
-						},
-					},
-					{
-						displayName: 'Timeout',
-						name: 'timeout',
-						type: 'number',
-						typeOptions: {
-							minValue: 1,
-						},
-						default: 10000,
-						description:
-							'Time in ms to wait for the server to send response headers (and start the response body) before aborting the request',
-					},
-					{
-						displayName: 'Use Querystring',
-						name: 'useQueryString',
-						type: 'boolean',
-						default: false,
-						description:
-							'Whether you need arrays to be serialized as foo=bar&foo=baz instead of the default foo[0]=bar&foo[1]=baz',
-					},
-				],
-			},
-
-			// Body Parameter
-			{
-				displayName: 'Send Binary Data',
-				name: 'sendBinaryData',
-				type: 'boolean',
-				displayOptions: {
-					show: {
-						// TODO: Make it possible to use dot-notation
-						// 'options.bodyContentType': [
-						// 	'raw',
-						// ],
-						jsonParameters: [true],
-						requestMethod: ['PATCH', 'POST', 'PUT'],
-					},
-				},
-				default: false,
-				description: 'Whether binary data should be send as body',
-			},
-			{
-				displayName: 'Binary Property',
-				name: 'binaryPropertyName',
-				type: 'string',
-				required: true,
-				default: 'data',
-				displayOptions: {
-					hide: {
-						sendBinaryData: [false],
-					},
-					show: {
-						jsonParameters: [true],
-						requestMethod: ['PATCH', 'POST', 'PUT'],
-					},
-				},
-				description:
-					'Name of the binary property which contains the data for the file to be uploaded. For Form-Data Multipart, they can be provided in the format: <code>"sendKey1:binaryProperty1,sendKey2:binaryProperty2</code>',
-			},
-			{
-				displayName: 'Body Parameters',
-				name: 'bodyParametersJson',
-				type: 'json',
-				displayOptions: {
-					hide: {
-						sendBinaryData: [true],
-					},
-					show: {
-						jsonParameters: [true],
-						requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
-					},
-				},
-				default: '',
-				description: 'Body parameters as JSON or RAW',
-			},
+	
 			{
 				displayName: 'Body Parameters',
 				name: 'bodyParametersUi',
@@ -593,7 +102,6 @@ export class HttpRequest implements INodeType {
 				},
 				displayOptions: {
 					show: {
-						jsonParameters: [false],
 						requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
 					},
 				},
@@ -623,19 +131,6 @@ export class HttpRequest implements INodeType {
 				],
 			},
 
-			// Header Parameters
-			{
-				displayName: 'Headers',
-				name: 'headerParametersJson',
-				type: 'json',
-				displayOptions: {
-					show: {
-						jsonParameters: [true],
-					},
-				},
-				default: '',
-				description: 'Header parameters as JSON or RAW',
-			},
 			{
 				displayName: 'Headers',
 				name: 'headerParametersUi',
@@ -645,9 +140,7 @@ export class HttpRequest implements INodeType {
 					multipleValues: true,
 				},
 				displayOptions: {
-					show: {
-						jsonParameters: [false],
-					},
+
 				},
 				description: 'The headers to send',
 				default: {},
@@ -675,19 +168,6 @@ export class HttpRequest implements INodeType {
 				],
 			},
 
-			// Query Parameter
-			{
-				displayName: 'Query Parameters',
-				name: 'queryParametersJson',
-				type: 'json',
-				displayOptions: {
-					show: {
-						jsonParameters: [true],
-					},
-				},
-				default: '',
-				description: 'Query parameters as JSON (flat object)',
-			},
 			{
 				displayName: 'Query Parameters',
 				name: 'queryParametersUi',
@@ -697,9 +177,7 @@ export class HttpRequest implements INodeType {
 					multipleValues: true,
 				},
 				displayOptions: {
-					show: {
-						jsonParameters: [false],
-					},
+
 				},
 				description: 'The query parameter to send',
 				default: {},
@@ -733,7 +211,6 @@ export class HttpRequest implements INodeType {
 		const items = this.getInputData();
 		const nodeConfigExecData: FidesNodeConfigExecutionData = NodeHelpers.getFidesNodeConfigExecutionData(items, this.getNode())
 		const nodeConfig = nodeConfigExecData.fidesNodeConfig
-		const fullReponseProperties = ['body', 'headers', 'statusCode', 'statusMessage'];
 
 		let requestOptions: OptionsWithUri;
 		let setUiParameter: IDataObject;
@@ -873,7 +350,6 @@ export class HttpRequest implements INodeType {
 				} else { */
 					// bearerAuth, queryAuth, headerAuth, digestAuth, none
 					const request = this.helpers.request(requestOptions);
-					console.log(requestOptions)
 					request.catch(() => {});
 					requestPromises.push(request);
 				// }
