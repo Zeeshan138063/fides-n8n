@@ -88,7 +88,7 @@ export class HttpRequest implements INodeType {
 				type: 'string',
 				default: '',
 				placeholder: '/url_path',
-				description: 'The URL path to make the request to. This value is appended to the base `host` configured in the workspace\'s Client Config node',
+				description: 'The URL path to make the request to. This value is appended to the base `host` configured in the workspace\'s Client Config node.',
 				required: true,
 			},
 	

@@ -57,7 +57,7 @@ export class ClientConfig implements INodeType {
 				type: 'string',
 				default: '',
 				placeholder: '<domain>',
-				description: 'The host address that the connector will access. This should be a reference to a Connector Param',
+				description: 'The host address that the connector will access. This should be a reference to a Connector Param.',
 				required: true,
 			},
 			{
@@ -89,12 +89,13 @@ export class ClientConfig implements INodeType {
 						authentication: ['basic'],
 					},
 				},
-				description: 'Username to be provided in Basic authentication. This should be a reference to a Connector Param',
+				description: 'Username to be provided in Basic authentication. This should be a reference to a Connector Param.',
 			},
 			{
 				displayName: 'Password',
 				name: 'password',
 				type: 'string',
+				typeOptions: { password: true },
 				default: '',
 				placeholder: '<password>',
 				required: true,
@@ -103,7 +104,7 @@ export class ClientConfig implements INodeType {
 						authentication: ['basic'],
 					},
 				},
-				description: 'Password to be provided in Basic authentication. This should be a reference to a Connector Param',
+				description: 'Password to be provided in Basic authentication. This should be a reference to a Connector Param.',
 			},
 			{
 				displayName: 'Token',
@@ -117,7 +118,7 @@ export class ClientConfig implements INodeType {
 						authentication: ['bearer'],
 					},
 				},
-				description: 'Bearer token to be used in Bearer authentication. This should be a reference to a Connector Param',
+				description: 'Bearer token to be used in Bearer authentication. This should be a reference to a Connector Param.',
 			}
 		],
 	};
@@ -157,8 +158,8 @@ export class ClientConfig implements INodeType {
 		}
 
 		let nodeConfig: FidesNodeConfig = {
-			"connectorParams" : connectorParams,
-			"clientConfig" : clientConfig,
+			connectorParams,
+			clientConfig,
 		}
 
 		const newItem: FidesNodeConfigExecutionData = {

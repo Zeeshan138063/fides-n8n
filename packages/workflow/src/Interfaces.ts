@@ -1756,45 +1756,49 @@ export interface NodeExecutionWithMetadata extends INodeExecutionData {
 	pairedItem: IPairedItemData | IPairedItemData[];
 }
 
-export interface FidesClientConfig extends IDataObject{
-	protocol: string,
-	host: string,
-	authentication: FidesAuthentication,
-	fidesClientConfig: boolean,
+export interface FidesClientConfig extends IDataObject {
+	protocol: string;
+	host: string;
+	authentication: FidesAuthentication;
+	fidesClientConfig: boolean;
 }
 
-export function instanceOfClientConfig(executionData: IDataObject): executionData is FidesClientConfig {
+export function instanceOfClientConfig(
+	executionData: IDataObject,
+): executionData is FidesClientConfig {
 	return (executionData as FidesClientConfig).fidesClientConfig;
 }
 
-export interface FidesConnectorParams extends IDataObject{
-	params: FidesConnectorParam[]
-	fidesConnectorParams: boolean,
+export interface FidesConnectorParams extends IDataObject {
+	params: FidesConnectorParam[];
+	fidesConnectorParams: boolean;
 }
-export function instanceOfConnectorParams(executionData: IDataObject): executionData is FidesConnectorParams {
+export function instanceOfConnectorParams(
+	executionData: IDataObject,
+): executionData is FidesConnectorParams {
 	return (executionData as FidesConnectorParams).fidesConnectorParams;
 }
 
-export interface FidesConnectorParam extends IDataObject{
-	name: string,
-	value: string,
-	defaultValue?: string,
-	options?: string[],
-	multiselect?: boolean,
+export interface FidesConnectorParam extends IDataObject {
+	name: string;
+	value: string;
+	defaultValue?: string;
+	options?: string[];
+	multiselect?: boolean;
 }
 
 export interface FidesAuthentication {
-	basicAuth?: FidesBasicAuth,
-	bearerAuth?: FidesBearerAuth,
+	basicAuth?: FidesBasicAuth;
+	bearerAuth?: FidesBearerAuth;
 }
 
 export interface FidesBasicAuth {
-	username: string,
-	password: string,
+	username: string;
+	password: string;
 }
 
 export interface FidesBearerAuth {
-	token: string
+	token: string;
 }
 
 /**
@@ -1804,17 +1808,19 @@ export interface FidesBearerAuth {
  * be leveraged as needed.
  */
 export interface FidesNodeConfig extends IDataObject {
-	clientConfig: FidesClientConfig,
-	connectorParams: FidesConnectorParams,
+	clientConfig: FidesClientConfig;
+	connectorParams: FidesConnectorParams;
 }
 
 /**
  * Wrapper so that our config can be passed as input/output between nodes
  */
-export interface FidesNodeConfigExecutionData extends INodeExecutionData{
-	fidesNodeConfig: FidesNodeConfig
+export interface FidesNodeConfigExecutionData extends INodeExecutionData {
+	fidesNodeConfig: FidesNodeConfig;
 }
 
-export function instanceOfNodeConfigExecutionData(executionData: INodeExecutionData): executionData is FidesNodeConfigExecutionData{
-	return !!(executionData as FidesNodeConfigExecutionData).fidesNodeConfig
+export function instanceOfNodeConfigExecutionData(
+	executionData: INodeExecutionData,
+): executionData is FidesNodeConfigExecutionData {
+	return !!(executionData as FidesNodeConfigExecutionData).fidesNodeConfig;
 }
