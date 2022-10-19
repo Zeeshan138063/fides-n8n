@@ -3,9 +3,10 @@ from enum import Enum
 from typing import Any, Dict, Optional
 
 from models.authentication import Authentication, AuthenticationType
+from models.fides_config_element import FidesConfigElement
 
 
-class Node:
+class Node(FidesConfigElement):
     """Base node"""
 
     name: str

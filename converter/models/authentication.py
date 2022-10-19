@@ -1,14 +1,11 @@
-from abc import ABC, abstractmethod
 from enum import Enum
 from typing import Any, Dict
 
+from models.fides_config_element import FidesConfigElement
 
-class Authentication(ABC):
+
+class Authentication(FidesConfigElement):
     """Base class for authentication"""
-
-    @abstractmethod
-    def to_fides_config(self) -> Dict[str, Any]:
-        """Convert to the Fides representation"""
 
 
 class BasicAuthentication(Authentication):
