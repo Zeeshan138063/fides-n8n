@@ -6,6 +6,7 @@ import {
 	INodeExecutionData,
 	INodeType,
 	INodeTypeDescription,
+	instanceOfNodeConfigExecutionData,
 	NodeOperationError,
 } from 'n8n-workflow';
 
@@ -741,6 +742,12 @@ return 0;`,
 		if (resource === 'itemList') {
 			if (operation === 'splitOutItems') {
 				for (let i = 0; i < length; i++) {
+					if (instanceOfNodeConfigExecutionData(items[i])){
+						// skip process of the node config execution data
+						// but add it to our output, to pass it along to subsequent nodes
+						returnData.push(items[i])
+						continue;
+					}
 					const fieldToSplitOut = this.getNodeParameter('fieldToSplitOut', i) as string;
 					const disableDotNotation = this.getNodeParameter(
 						'options.disableDotNotation',

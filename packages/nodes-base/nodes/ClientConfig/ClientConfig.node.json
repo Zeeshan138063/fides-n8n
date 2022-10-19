@@ -1,0 +1,17 @@
+
+{
+	"node": "n8n-nodes-base.clientConfig",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": [
+		"Development",
+		"Core Nodes"
+	],
+	"resources": {
+		"primaryDocumentation": [
+			{
+				"url": "https://ethyca.github.io/fidesops/saas_connectors/saas_config/#client-config"
+			}
+		]
+	}
+}

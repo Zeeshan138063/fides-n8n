@@ -1755,3 +1755,72 @@ export type PublicInstalledNode = {
 export interface NodeExecutionWithMetadata extends INodeExecutionData {
 	pairedItem: IPairedItemData | IPairedItemData[];
 }
+
+export interface FidesClientConfig extends IDataObject {
+	protocol: string;
+	host: string;
+	authentication: FidesAuthentication;
+	fidesClientConfig: boolean;
+}
+
+export function instanceOfClientConfig(
+	executionData: IDataObject,
+): executionData is FidesClientConfig {
+	return (executionData as FidesClientConfig).fidesClientConfig;
+}
+
+export interface FidesConnectorParams extends IDataObject {
+	params: FidesConnectorParam[];
+	fidesConnectorParams: boolean;
+}
+export function instanceOfConnectorParams(
+	executionData: IDataObject,
+): executionData is FidesConnectorParams {
+	return (executionData as FidesConnectorParams).fidesConnectorParams;
+}
+
+export interface FidesConnectorParam extends IDataObject {
+	name: string;
+	value: string;
+	defaultValue?: string;
+	options?: string[];
+	multiselect?: boolean;
+}
+
+export interface FidesAuthentication {
+	basicAuth?: FidesBasicAuth;
+	bearerAuth?: FidesBearerAuth;
+}
+
+export interface FidesBasicAuth {
+	username: string;
+	password: string;
+}
+
+export interface FidesBearerAuth {
+	token: string;
+}
+
+/**
+ * Describes the underlying config data used for Fides node execution
+ * This config data is initialized up front by configuration nodes in a Fides workflow,
+ * and then passed along to each execution node in the workflow, where it can
+ * be leveraged as needed.
+ */
+export interface FidesNodeConfig extends IDataObject {
+	clientConfig: FidesClientConfig;
+	connectorParams: FidesConnectorParams;
+}
+
+/**
+ * Wrapper so that our config can be passed as input/output between nodes
+ */
+export interface FidesNodeConfigExecutionData extends INodeExecutionData {
+	fidesNodeConfig: FidesNodeConfig;
+}
+
+export function instanceOfNodeConfigExecutionData(
+	executionData: INodeExecutionData,
+): executionData is FidesNodeConfigExecutionData {
+	return !!(executionData as FidesNodeConfigExecutionData).fidesNodeConfig;
+}

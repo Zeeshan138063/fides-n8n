@@ -384,6 +384,7 @@
       "dist/nodes/Cisco/Webex/CiscoWebex.node.js",
       "dist/nodes/Cisco/Webex/CiscoWebexTrigger.node.js",
       "dist/nodes/Clearbit/Clearbit.node.js",
+      "dist/nodes/ClientConfig/ClientConfig.node.js",
       "dist/nodes/ClickUp/ClickUp.node.js",
       "dist/nodes/ClickUp/ClickUpTrigger.node.js",
       "dist/nodes/Clockify/Clockify.node.js",
