@@ -1386,6 +1386,7 @@ export interface IWorkflowDataProxyData {
 	$json: any;
 	$node: any;
 	$parameter: any;
+	$fidesParameter: any;
 	$position: any;
 	$workflow: any;
 	$: any;
@@ -1532,6 +1533,7 @@ export interface IWorkflowBase {
 	settings?: IWorkflowSettings;
 	staticData?: IDataObject;
 	pinData?: IPinData;
+	fidesParameterData?: FidesSaaSParameters;
 }
 
 export interface IWorkflowCredentials {
@@ -1756,6 +1758,8 @@ export interface NodeExecutionWithMetadata extends INodeExecutionData {
 	pairedItem: IPairedItemData | IPairedItemData[];
 }
 
+// fides config data
+
 export interface FidesClientConfig extends IDataObject {
 	protocol: string;
 	host: string;
@@ -1767,24 +1771,6 @@ export function instanceOfClientConfig(
 	executionData: IDataObject,
 ): executionData is FidesClientConfig {
 	return (executionData as FidesClientConfig).fidesClientConfig;
-}
-
-export interface FidesConnectorParams extends IDataObject {
-	params: FidesConnectorParam[];
-	fidesConnectorParams: boolean;
-}
-export function instanceOfConnectorParams(
-	executionData: IDataObject,
-): executionData is FidesConnectorParams {
-	return (executionData as FidesConnectorParams).fidesConnectorParams;
-}
-
-export interface FidesConnectorParam extends IDataObject {
-	name: string;
-	value: string;
-	defaultValue?: string;
-	options?: string[];
-	multiselect?: boolean;
 }
 
 export interface FidesAuthentication {
@@ -1809,7 +1795,6 @@ export interface FidesBearerAuth {
  */
 export interface FidesNodeConfig extends IDataObject {
 	clientConfig: FidesClientConfig;
-	connectorParams: FidesConnectorParams;
 }
 
 /**
@@ -1823,4 +1808,28 @@ export function instanceOfNodeConfigExecutionData(
 	executionData: INodeExecutionData,
 ): executionData is FidesNodeConfigExecutionData {
 	return !!(executionData as FidesNodeConfigExecutionData).fidesNodeConfig;
+}
+
+// fides params
+
+export interface FidesConnectorParam extends INodeParameters {
+	name: string;
+	value: string;
+	defaultValue?: string;
+	options?: string[];
+	multiselect?: boolean;
+}
+
+export interface FidesIdentity extends INodeParameters {
+	email?: string;
+	phoneNumber?: string;
+}
+
+/**
+ * Model to hold any "parameter" data for SaaS connectors
+ */
+export interface FidesSaaSParameters {
+	connectorParams: FidesConnectorParam[];
+	identity: FidesIdentity;
+	// eventually externalReferences?
 }

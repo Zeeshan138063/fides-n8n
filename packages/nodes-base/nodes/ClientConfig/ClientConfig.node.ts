@@ -6,7 +6,6 @@ import {
 	FidesClientConfig,
 	FidesAuthentication,
 	NodeHelpers,
-	FidesConnectorParams,
 	FidesNodeConfig,
 	FidesNodeConfigExecutionData,
 } from 'n8n-workflow';
@@ -125,17 +124,7 @@ export class ClientConfig implements INodeType {
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		let returnItems: INodeExecutionData[] = [];
-		console.log(this.getInputData())
-		// this is a dumb temporary workaround for now, since we don't have connector params in our framework yet
-		let connectorParamsMocked: FidesConnectorParams = {
-			params: [],
-			fidesConnectorParams: true
-		}
-		this.getInputData().push({
-			"json": connectorParamsMocked
-		})
 
-		let connectorParams: FidesConnectorParams = NodeHelpers.getConnectorParams(this.getInputData(), this.getNode())
 
 		const authentication_param = this.getNodeParameter('authentication', 0) as string
 		let auth: FidesAuthentication = {}
@@ -158,7 +147,6 @@ export class ClientConfig implements INodeType {
 		}
 
 		let nodeConfig: FidesNodeConfig = {
-			connectorParams,
 			clientConfig,
 		}
 

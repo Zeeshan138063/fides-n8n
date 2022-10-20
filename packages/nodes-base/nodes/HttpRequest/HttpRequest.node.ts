@@ -209,6 +209,10 @@ export class HttpRequest implements INodeType {
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		const items = this.getInputData();
+
+		// for now, this is just to show that we can get the workflow param data
+		console.log(this.getWorkflowDataProxy(0).$fidesParameter);
+
 		const nodeConfigExecData: FidesNodeConfigExecutionData = NodeHelpers.getFidesNodeConfigExecutionData(items, this.getNode())
 		const nodeConfig = nodeConfigExecData.fidesNodeConfig
 

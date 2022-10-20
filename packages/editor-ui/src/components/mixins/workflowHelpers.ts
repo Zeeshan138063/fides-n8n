@@ -5,6 +5,7 @@ import {
 	START_NODE_TYPE,
 	WEBHOOK_NODE_TYPE,
 	VIEWS,
+	IDENTITY_PARAMS_NODE_TYPE,
 } from '@/constants';
 
 import {
@@ -31,6 +32,8 @@ import {
 	IExecuteData,
 	INodeConnection,
 	IWebhookDescription,
+	FidesSaaSParameters,
+	FidesIdentity,
 } from 'n8n-workflow';
 
 import {
@@ -331,7 +334,7 @@ export const workflowHelpers = mixins(
 
 				return this.getWorkflow(nodes, connections, copyData);
 			},
-
+			
 			// Returns a workflow instance.
 			getWorkflow (nodes: INodeUi[], connections: IConnections, copyData?: boolean): Workflow {
 				const nodeTypes = this.getNodeTypes();
@@ -339,9 +342,7 @@ export const workflowHelpers = mixins(
 				if (workflowId === PLACEHOLDER_EMPTY_WORKFLOW_ID) {
 					workflowId = undefined;
 				}
-
 				const workflowName = this.$store.getters.workflowName;
-
 				cachedWorkflow = new Workflow({
 					id: workflowId,
 					name: workflowName,
@@ -351,9 +352,29 @@ export const workflowHelpers = mixins(
 					nodeTypes,
 					settings: this.$store.getters.workflowSettings,
 					pinData: this.$store.getters.pinData,
+					fidesParameterData: this.getFidesParameterData(nodes),
 				});
 
 				return cachedWorkflow;
+			},
+
+			getFidesParameterData(nodes: INode[]): FidesSaaSParameters | undefined {
+				const identity_node = nodes.filter(node => node.type === IDENTITY_PARAMS_NODE_TYPE)[0];
+				if (identity_node){
+					const identity_data: FidesIdentity = {
+						email: identity_node.parameters.email as string,
+						phoneNumber: identity_node.parameters.phoneNumber as string,
+					};
+	
+					//TODO: retrieve the connector params data once it's there!
+					
+					return {
+						"connectorParams": [],
+						"identity": identity_data,
+					};
+				} else {
+					return undefined;
+				}
 			},
 
 			// Returns the currently loaded workflow as JSON.
@@ -383,6 +404,7 @@ export const workflowHelpers = mixins(
 					active: this.$store.getters.isActive,
 					settings: this.$store.getters.workflowSettings,
 					tags: this.$store.getters.workflowTags,
+					fidesParameterData: this.getFidesParameterData(nodes),
 				};
 
 				const workflowId = this.$store.getters.workflowId;

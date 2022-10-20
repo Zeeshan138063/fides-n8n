@@ -13,10 +13,14 @@
 <script lang="ts">
 /* eslint-disable prefer-spread */
 import {
-	PLACEHOLDER_FILLED_AT_EXECUTION_TIME, STICKY_NODE_TYPE,
+HTTP_REQUEST_NODE_TYPE, IDENTITY_PARAMS_NODE_TYPE,
+	PLACEHOLDER_FILLED_AT_EXECUTION_TIME, START_NODE_TYPE, STICKY_NODE_TYPE,
 } from '@/constants';
 
 import {
+FidesConnectorParam,
+FidesIdentity,
+	FidesSaaSParameters,
 	GenericValue,
 	IContextObject,
 	IDataObject,
@@ -44,6 +48,13 @@ import mixins from 'vue-typed-mixins';
 // Node types that should not be displayed in variable selector
 const SKIPPED_NODE_TYPES = [
 	STICKY_NODE_TYPE,
+	START_NODE_TYPE,
+];
+
+// Node types that are used for Fides Parametesr
+const PARAMETER_NODE_TYPES = [
+	IDENTITY_PARAMS_NODE_TYPE,
+	//CONNECTOR_PARAMS_NODE_TYPE (when it's ready)
 ];
 
 export default mixins(
@@ -341,7 +352,7 @@ export default mixins(
 					if (jsonDataOptions.length) {
 						returnData.push(
 							{
-								name: 'JSON',
+								name: nodeName,
 								options: this.sortOptions(jsonDataOptions),
 							},
 						);
@@ -407,7 +418,6 @@ export default mixins(
 				const inputName = 'main';
 				const runIndex = 0;
 				const returnData: IVariableSelectorOption[] = [];
-
 				const activeNode: INodeUi | null = this.$store.getters.activeNode;
 
 				if (activeNode === null) {
@@ -462,7 +472,6 @@ export default mixins(
 				if (node === null) {
 					return null;
 				}
-
 				const returnParameters: IVariableSelectorOption[] = [];
 				for (const parameterName in node.parameters) {
 					if (parameterName === skipParameter) {
@@ -475,8 +484,32 @@ export default mixins(
 						continue;
 					}
 
-					returnParameters.push.apply(returnParameters, this.jsonDataToFilterOption(node.parameters[parameterName], path, parameterName, filterText, undefined, undefined, skipParameter));
+					//returnParameters.push.apply(returnParameters, this.jsonDataToFilterOption(node.parameters[parameterName], path, parameterName, filterText, undefined, undefined, skipParameter));
+					 
+					// @ts-ignore 
+					returnParameters.push.apply(returnParameters, this.jsonDataToFilterOption(node.parameters[parameterName]['parameter'][0], path, parameterName, filterText, undefined, undefined, skipParameter));
 				}
+
+				return returnParameters;
+			},
+			getFidesParameters (parameterData: FidesSaaSParameters, path: string, skipParameter?: string, filterText?: string): IVariableSelectorOption[] | null {
+				const returnParameters: IVariableSelectorOption[] = [];
+				
+
+					//returnParameters.push.apply(returnParameters, this.jsonDataToFilterOption(node.parameters[parameterName], path, parameterName, filterText, undefined, undefined, skipParameter));
+					 
+					// @ts-ignore 
+					//returnParameters.push.apply(returnParameters, this.jsonDataToFilterOption(node.parameters[parameterName]['parameter'][0], path, parameterName, filterText, undefined, undefined, skipParameter));
+					if (parameterData.identity){
+						returnParameters.push.apply(returnParameters, this.jsonDataToFilterOption(parameterData.identity, "$fidesParameter", "identity", filterText, undefined, undefined, skipParameter));
+					}
+
+					if (parameterData.connectorParams){
+						parameterData.connectorParams.forEach( connectorParam => {
+							returnParameters.push.apply(returnParameters, this.jsonDataToFilterOption(connectorParam, "$fidesParameter", "connectorParams", filterText, undefined, undefined, skipParameter));
+						})
+					}
+						
 
 				return returnParameters;
 			},
@@ -489,9 +522,9 @@ export default mixins(
 					return [];
 				}
 
-				const executionData = this.$store.getters.getWorkflowExecution as IExecutionResponse | null;
-				let parentNode = this.workflow.getParentNodes(activeNode.name, inputName, 1);
-				let runData = this.$store.getters.getWorkflowRunData as IRunData | null;
+				const executionData = this.$store.getters.getWorkflowExecution as IExecutionResponse | null; // has general data populated by execution
+				let parentNode = this.workflow.getParentNodes(activeNode.name, inputName, 1); // string ID of parent node
+				let runData = this.$store.getters.getWorkflowRunData as IRunData | null; // actual data populated by nodes, organized by nodes
 
 				if (runData === null) {
 					runData = {};
@@ -504,7 +537,6 @@ export default mixins(
 
 				// Add the parameters
 				const currentNodeData: IVariableSelectorOption[] = [];
-
 				let tempOptions: IVariableSelectorOption[];
 				if (executionData !== null && executionData.data !== undefined) {
 					const runExecutionData: IRunExecutionData = executionData.data;
@@ -530,10 +562,11 @@ export default mixins(
 					// (example "IF" node. If node is connected to "true" or to "false" output)
 					const nodeConnection = this.workflow.getNodeConnectionIndexes(activeNode.name, parentNode[0], 'main');
 					const outputIndex = nodeConnection === undefined ? 0: nodeConnection.sourceIndex;
-
 					tempOutputData = this.getNodeRunDataOutput(parentNode[0], runData, filterText, itemIndex, 0, 'main', outputIndex, true) as IVariableSelectorOption[];
+					
+					// pin data is not used in Fides SaaS connector workflow
 
-					const pinDataOptions: IVariableSelectorOption[] = [
+					/* const pinDataOptions: IVariableSelectorOption[] = [
 						{
 							name: 'JSON',
 							options: [],
@@ -574,7 +607,7 @@ export default mixins(
 						} else {
 							tempOutputData = pinDataOptions;
 						}
-					}
+					} */
 
 					if (tempOutputData) {
 						if (JSON.stringify(tempOutputData).length < 102400) {
@@ -592,7 +625,7 @@ export default mixins(
 									name: 'Input Data',
 									options: [
 										{
-											name: '[Data to large]',
+											name: '[Data too large]',
 										},
 									],
 								},
@@ -601,27 +634,29 @@ export default mixins(
 					}
 				}
 
-				const initialPath = '$parameter';
-				let skipParameter = this.path;
-				if (skipParameter.startsWith('parameters.')) {
-					skipParameter = initialPath + skipParameter.substring(10);
-				}
+				
 
-				currentNodeData.push(
+				// current node parameters are not used in Fides SaaS connector workflow
+				
+				/* currentNodeData.push(
 					{
 						name: this.$locale.baseText('variableSelector.parameters'),
 						options: this.sortOptions(this.getNodeParameters(activeNode.name, initialPath, skipParameter, filterText) as IVariableSelectorOption[]),
 					},
-				);
-
-				returnData.push(
-					{
-						name: this.$locale.baseText('variableSelector.currentNode'),
-						options: this.sortOptions(currentNodeData),
-					},
-				);
-
-				// Add the input data
+				); */ 
+				
+				
+				if (tempOutputData) {
+					returnData.push( 
+						// put our output data under Dataset References for Fides variable selector
+						{
+							name: this.$locale.baseText('variableSelector.datasetReferences'),
+							options: this.sortOptions(tempOutputData),
+						},
+					);
+				}
+				
+				// Fides connectors - add param data
 
 				// -----------------------------------------
 				// Add all the nodes and their data
@@ -632,11 +667,20 @@ export default mixins(
 
 				const workflowNodes = Object.entries(this.workflow.nodes);
 
-				// Sort the nodes according to their position relative to the current node
+				/* // Sort the nodes according to their position relative to the current node
 				workflowNodes.sort((a, b) => {
 					return upstreamNodes.indexOf(b[0]) - upstreamNodes.indexOf(a[0]);
-				});
+				}); */
 
+				if (this.workflow.fidesParameterData){
+					returnData.push({
+						name: this.$locale.baseText('variableSelector.parameters'),
+						options: this.sortOptions(this.getFidesParameters(this.workflow.fidesParameterData, "parameters", undefined, filterText))
+					})
+
+				}
+				
+				/*
 				for (const [nodeName, node] of workflowNodes) {
 					// Add the parameters of all nodes
 					// TODO: Later have to make sure that no parameters can be referenced which have expression which use input-data (for nodes which are not parent nodes)
@@ -646,7 +690,7 @@ export default mixins(
 						continue;
 					}
 					// If node type should be skipped, continue
-					if (SKIPPED_NODE_TYPES.includes(node.type)) {
+					if (!PARAMETER_NODE_TYPES.includes(node.type)) {
 						continue;
 					}
 
@@ -656,8 +700,14 @@ export default mixins(
 							options: this.sortOptions(this.getNodeParameters(nodeName, `$node["${nodeName}"].parameter`, undefined, filterText)),
 						} as IVariableSelectorOption,
 					];
+					nodeOptions.forEach(nodeOption => {
+						if (returnData){
+							returnData.push(nodeOption);
+						}
+						
+					})
 
-					if (executionData !== null && executionData.data !== undefined) {
+					/* if (executionData !== null && executionData.data !== undefined) {
 						const runExecutionData: IRunExecutionData = executionData.data;
 
 						parentNode = this.workflow.getParentNodes(nodeName, inputName, 1);
@@ -670,8 +720,9 @@ export default mixins(
 								} as IVariableSelectorOption,
 							];
 						}
-					}
+					} */
 
+					/*
 					if (upstreamNodes.includes(nodeName)) {
 						// If the node is an upstream node add also the output data which can be referenced
 						const pinData = this.$store.getters['pinDataByNodeName'](nodeName);
@@ -700,14 +751,14 @@ export default mixins(
 							options: this.sortOptions(nodeOptions),
 						},
 					);
-				}
+				} 
 
-				returnData.push(
+					/* returnData.push(
 					{
-						name: this.$locale.baseText('variableSelector.nodes'),
+						name: this.$locale.baseText('variableSelector.parameters'),
 						options: allNodesData,
 					},
-				);
+				); */
 
 				// Remove empty entries and return
 				returnData = this.removeEmptyEntries(returnData) as IVariableSelectorOption[] | null;

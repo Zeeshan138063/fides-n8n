@@ -17,7 +17,7 @@ import { get, isEqual } from 'lodash';
 
 import {
 	FidesClientConfig,
-	FidesConnectorParams,
+
 	FidesNodeConfigExecutionData,
 	IContextObject,
 	INode,
@@ -35,7 +35,7 @@ import {
 	INodeType,
 	INodeVersionedType,
 	instanceOfClientConfig,
-	instanceOfConnectorParams,
+
 	instanceOfNodeConfigExecutionData,
 	IParameterDependencies,
 	IRunExecutionData,
@@ -1474,23 +1474,6 @@ export function getClientConfig(inputData: INodeExecutionData[], node: INode): F
 		throw new NodeOperationError(node, 'Exactly one client config object must be provided.');
 	}
 	return clientConfigs[0];
-}
-
-/**
- * Fides utility to retrieve the `FidesConnectorParams` data object from an input array of `INodeExecutionData`
- * @param {INodeExecutionData[]} inputData
- */
-export function getConnectorParams(
-	inputData: INodeExecutionData[],
-	node: INode,
-): FidesConnectorParams {
-	const connectorParams = inputData
-		.filter((item) => instanceOfConnectorParams(item.json))
-		.map((item) => item.json as FidesConnectorParams);
-	if (connectorParams.length !== 1) {
-		throw new NodeOperationError(node, 'Exactly one connector parameters object must be provided.');
-	}
-	return connectorParams[0];
 }
 
 /**

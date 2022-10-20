@@ -1017,6 +1017,7 @@
 	"updatesPanel.youReOnVersion": "You’re on {currentVersionName}, which was released",
 	"variableSelector.context": "Context",
 	"variableSelector.currentNode": "Current Node",
+	"variableSelector.datasetReferences": "Dataset References",
 	"variableSelector.nodes": "Nodes",
 	"variableSelector.outputData": "Output Data",
 	"variableSelector.parameters": "Parameters",

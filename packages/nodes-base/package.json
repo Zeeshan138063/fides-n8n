@@ -493,6 +493,7 @@
       "dist/nodes/HumanticAI/HumanticAi.node.js",
       "dist/nodes/Hunter/Hunter.node.js",
       "dist/nodes/ICalendar/ICalendar.node.js",
+      "dist/nodes/IdentityParams/IdentityParams.node.js",
       "dist/nodes/If/If.node.js",
       "dist/nodes/Intercom/Intercom.node.js",
       "dist/nodes/Interval/Interval.node.js",

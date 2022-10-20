@@ -23,6 +23,7 @@ import {
 	ILoadOptions,
 	INodeCredentials,
 	INodeListSearchItems,
+	FidesSaaSParameters,
 } from 'n8n-workflow';
 import { FAKE_DOOR_FEATURES } from './constants';
 
@@ -247,6 +248,7 @@ export interface IWorkflowData {
 	settings?: IWorkflowSettings;
 	tags?: string[];
 	pinData?: IPinData;
+	fidesParameterData?: FidesSaaSParameters;
 }
 
 export interface IWorkflowDataUpdate {
