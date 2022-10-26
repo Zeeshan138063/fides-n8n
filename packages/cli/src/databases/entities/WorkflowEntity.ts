@@ -3,6 +3,7 @@
 import { Length } from 'class-validator';
 
 import {
+	FidesSaaSParameters,
 	IBinaryKeyData,
 	IConnections,
 	IDataObject,
@@ -80,6 +81,9 @@ export class WorkflowEntity implements IWorkflowDb {
 
 	@Column(resolveDataType('json'))
 	nodes: INode[];
+
+	@Column(resolveDataType('json'))
+	fidesParameterData: FidesSaaSParameters;
 
 	@Column(resolveDataType('json'))
 	connections: IConnections;
