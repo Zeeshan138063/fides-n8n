@@ -45,18 +45,6 @@ import { workflowHelpers } from '@/components/mixins/workflowHelpers';
 
 import mixins from 'vue-typed-mixins';
 
-// Node types that should not be displayed in variable selector
-const SKIPPED_NODE_TYPES = [
-	STICKY_NODE_TYPE,
-	START_NODE_TYPE,
-];
-
-// Node types that are used for Fides Parametesr
-const PARAMETER_NODE_TYPES = [
-	IDENTITY_PARAMS_NODE_TYPE,
-	//CONNECTOR_PARAMS_NODE_TYPE (when it's ready)
-];
-
 export default mixins(
 	workflowHelpers,
 )
@@ -472,6 +460,7 @@ export default mixins(
 				if (node === null) {
 					return null;
 				}
+
 				const returnParameters: IVariableSelectorOption[] = [];
 				for (const parameterName in node.parameters) {
 					if (parameterName === skipParameter) {
@@ -522,8 +511,7 @@ export default mixins(
 					return [];
 				}
 
-				const executionData = this.$store.getters.getWorkflowExecution as IExecutionResponse | null; // has general data populated by execution
-				let parentNode = this.workflow.getParentNodes(activeNode.name, inputName, 1); // string ID of parent node
+				let parentNodes = this.workflow.getParentNodes(activeNode.name, inputName, Object.keys(this.workflow.nodes).length); // string IDs of parent nodes
 				let runData = this.$store.getters.getWorkflowRunData as IRunData | null; // actual data populated by nodes, organized by nodes
 
 				if (runData === null) {
@@ -532,121 +520,25 @@ export default mixins(
 
 				let returnData: IVariableSelectorOption[] | null = [];
 				// -----------------------------------------
-				// Add the parameters of the current node
+				// Fides - add dataset references, i.e. output data from parent nodes
 				// -----------------------------------------
 
-				// Add the parameters
-				const currentNodeData: IVariableSelectorOption[] = [];
-				let tempOptions: IVariableSelectorOption[];
-				if (executionData !== null && executionData.data !== undefined) {
-					const runExecutionData: IRunExecutionData = executionData.data;
+				let tempOutputData: IVariableSelectorOption[] | null | undefined = []
 
-					tempOptions = this.getNodeContext(this.workflow, runExecutionData, parentNode, activeNode.name, filterText) as IVariableSelectorOption[];
-					if (tempOptions.length) {
-						currentNodeData.push(
-							{
-								name: 'Context',
-								options: this.sortOptions(tempOptions),
-							} as IVariableSelectorOption,
-						);
-					}
+				if (parentNodes.length) {
+					for (const parentNode of parentNodes){
+						// If the node has an input nodes add the input data
+
+						// Check from which output to read the data.
+						// Depends on how the nodes are connected.
+						// (example "IF" node. If node is connected to "true" or to "false" output)
+						const nodeConnection = this.workflow.getNodeConnectionIndexes(activeNode.name, parentNode, 'main');
+						const outputIndex = nodeConnection === undefined ? 0: nodeConnection.sourceIndex;
+						tempOutputData.push.apply(tempOutputData, this.getNodeRunDataOutput(parentNode, runData, filterText, itemIndex, 0, 'main', outputIndex, true) as IVariableSelectorOption[])
+					}	
 				}
-
-				let tempOutputData: IVariableSelectorOption[] | null | undefined;
-
-				if (parentNode.length) {
-					// If the node has an input node add the input data
-
-					// Check from which output to read the data.
-					// Depends on how the nodes are connected.
-					// (example "IF" node. If node is connected to "true" or to "false" output)
-					const nodeConnection = this.workflow.getNodeConnectionIndexes(activeNode.name, parentNode[0], 'main');
-					const outputIndex = nodeConnection === undefined ? 0: nodeConnection.sourceIndex;
-					tempOutputData = this.getNodeRunDataOutput(parentNode[0], runData, filterText, itemIndex, 0, 'main', outputIndex, true) as IVariableSelectorOption[];
-					
-					// pin data is not used in Fides SaaS connector workflow
-
-					/* const pinDataOptions: IVariableSelectorOption[] = [
-						{
-							name: 'JSON',
-							options: [],
-						},
-					];
-					parentNode.forEach((parentNodeName) => {
-						const pinData = this.$store.getters['pinDataByNodeName'](parentNodeName);
-
-						if (pinData) {
-							const output = this.getNodePinDataOutput(parentNodeName, pinData, filterText, true);
-
-							pinDataOptions[0].options = pinDataOptions[0].options!.concat(
-								output && output[0].options ? output[0].options : [],
-							);
-						}
-					});
-
-					if (pinDataOptions[0].options!.length > 0) {
-						if (tempOutputData) {
-							const jsonTempOutputData = tempOutputData.find((tempData) => tempData.name === 'JSON');
-
-							if (jsonTempOutputData) {
-								if (!jsonTempOutputData.options) {
-									jsonTempOutputData.options = [];
-								}
-
-								(pinDataOptions[0].options || []).forEach((pinDataOption) => {
-									const existingOptionIndex = jsonTempOutputData.options!.findIndex((option) => option.name === pinDataOption.name);
-									if (existingOptionIndex !== -1) {
-										jsonTempOutputData.options![existingOptionIndex] = pinDataOption;
-									} else {
-										jsonTempOutputData.options!.push(pinDataOption);
-									}
-								});
-							} else {
-								tempOutputData.push(pinDataOptions[0]);
-							}
-						} else {
-							tempOutputData = pinDataOptions;
-						}
-					} */
-
-					if (tempOutputData) {
-						if (JSON.stringify(tempOutputData).length < 102400) {
-							// Data is reasonable small (< 100kb) so add it
-							currentNodeData.push(
-								{
-									name: 'Input Data',
-									options: this.sortOptions(tempOutputData),
-								},
-							);
-						} else {
-							// Data is to large so do not add
-							currentNodeData.push(
-								{
-									name: 'Input Data',
-									options: [
-										{
-											name: '[Data too large]',
-										},
-									],
-								},
-							);
-						}
-					}
-				}
-
 				
-
-				// current node parameters are not used in Fides SaaS connector workflow
-				
-				/* currentNodeData.push(
-					{
-						name: this.$locale.baseText('variableSelector.parameters'),
-						options: this.sortOptions(this.getNodeParameters(activeNode.name, initialPath, skipParameter, filterText) as IVariableSelectorOption[]),
-					},
-				); */ 
-				
-				
-				if (tempOutputData) {
+				if (tempOutputData && tempOutputData.length > 0) {
 					returnData.push( 
 						// put our output data under Dataset References for Fides variable selector
 						{
@@ -656,21 +548,9 @@ export default mixins(
 					);
 				}
 				
-				// Fides connectors - add param data
-
 				// -----------------------------------------
-				// Add all the nodes and their data
+				// Fides - add global connector params
 				// -----------------------------------------
-				const allNodesData: IVariableSelectorOption[] = [];
-				let nodeOptions: IVariableSelectorOption[];
-				const upstreamNodes = this.workflow.getParentNodes(activeNode.name, inputName);
-
-				const workflowNodes = Object.entries(this.workflow.nodes);
-
-				/* // Sort the nodes according to their position relative to the current node
-				workflowNodes.sort((a, b) => {
-					return upstreamNodes.indexOf(b[0]) - upstreamNodes.indexOf(a[0]);
-				}); */
 
 				if (this.workflow.fidesParameterData){
 					returnData.push({
@@ -679,86 +559,6 @@ export default mixins(
 					})
 
 				}
-				
-				/*
-				for (const [nodeName, node] of workflowNodes) {
-					// Add the parameters of all nodes
-					// TODO: Later have to make sure that no parameters can be referenced which have expression which use input-data (for nodes which are not parent nodes)
-
-					if (nodeName === activeNode.name) {
-						// Skip the current node as this one get added separately
-						continue;
-					}
-					// If node type should be skipped, continue
-					if (!PARAMETER_NODE_TYPES.includes(node.type)) {
-						continue;
-					}
-
-					nodeOptions = [
-						{
-							name: this.$locale.baseText('variableSelector.parameters'),
-							options: this.sortOptions(this.getNodeParameters(nodeName, `$node["${nodeName}"].parameter`, undefined, filterText)),
-						} as IVariableSelectorOption,
-					];
-					nodeOptions.forEach(nodeOption => {
-						if (returnData){
-							returnData.push(nodeOption);
-						}
-						
-					})
-
-					/* if (executionData !== null && executionData.data !== undefined) {
-						const runExecutionData: IRunExecutionData = executionData.data;
-
-						parentNode = this.workflow.getParentNodes(nodeName, inputName, 1);
-						tempOptions = this.getNodeContext(this.workflow, runExecutionData, parentNode, nodeName, filterText) as IVariableSelectorOption[];
-						if (tempOptions.length) {
-							nodeOptions = [
-								{
-									name: this.$locale.baseText('variableSelector.context'),
-									options: this.sortOptions(tempOptions),
-								} as IVariableSelectorOption,
-							];
-						}
-					} */
-
-					/*
-					if (upstreamNodes.includes(nodeName)) {
-						// If the node is an upstream node add also the output data which can be referenced
-						const pinData = this.$store.getters['pinDataByNodeName'](nodeName);
-						tempOutputData = pinData
-							? this.getNodePinDataOutput(nodeName, pinData, filterText)
-							: this.getNodeRunDataOutput(nodeName, runData, filterText, itemIndex);
-
-						if (tempOutputData) {
-							nodeOptions.push(
-								{
-									name: this.$locale.baseText('variableSelector.outputData'),
-									options: this.sortOptions(tempOutputData),
-								} as IVariableSelectorOption,
-							);
-						}
-					}
-
-					const shortNodeType = this.$locale.shortNodeType(node.type);
-
-					allNodesData.push(
-						{
-							name: this.$locale.headerText({
-								key: `headers.${shortNodeType}.displayName`,
-								fallback: nodeName,
-							}),
-							options: this.sortOptions(nodeOptions),
-						},
-					);
-				} 
-
-					/* returnData.push(
-					{
-						name: this.$locale.baseText('variableSelector.parameters'),
-						options: allNodesData,
-					},
-				); */
 
 				// Remove empty entries and return
 				returnData = this.removeEmptyEntries(returnData) as IVariableSelectorOption[] | null;
