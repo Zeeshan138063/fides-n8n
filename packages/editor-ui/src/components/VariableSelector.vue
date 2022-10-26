@@ -553,10 +553,21 @@ export default mixins(
 				// -----------------------------------------
 
 				if (this.workflow.fidesParameterData){
-					returnData.push({
-						name: this.$locale.baseText('variableSelector.parameters'),
-						options: this.sortOptions(this.getFidesParameters(this.workflow.fidesParameterData, "parameters", undefined, filterText))
-					})
+
+					// handle identity data
+					if (this.workflow.fidesParameterData.identity.email){
+						returnData.push({
+							name: this.$locale.baseText('variableSelector.identity'),
+							options: this.jsonDataToFilterOption(this.workflow.fidesParameterData.identity.email, "$identity", "email", filterText, undefined, undefined, undefined),
+						})
+					}
+					if (this.workflow.fidesParameterData.identity.phoneNumber){
+						returnData.push({
+							name: this.$locale.baseText('variableSelector.identity'),
+							options: this.jsonDataToFilterOption(this.workflow.fidesParameterData.identity.phoneNumber, "$identity", "phoneNumber", filterText, undefined, undefined, undefined),
+						})
+					}
+					// TODO: handle connector param data
 
 				}
 

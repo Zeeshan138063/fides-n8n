@@ -163,12 +163,26 @@ export class WorkflowDataProxy {
 	 * Returns a proxy which allows to query the workflow's Fides Parameter Data
 	 *
 	 * @private
-	 * @param {string} nodeName The name of the node to query data from
 	 * @returns
 	 * @memberof WorkflowDataGetter
 	 */
 	private fidesParameterGetter() {
 		return this.workflow.fidesParameterData;
+	}
+
+	/**
+	 * Returns a proxy which allows to query the workflow's Fides Identity Data
+	 *
+	 * @private
+	 * @returns
+	 * @memberof WorkflowDataGetter
+	 */
+	private fidesIdentityGetter() {
+		if (this.workflow.fidesParameterData) {
+			return this.workflow.fidesParameterData.identity;
+		} else {
+			return undefined;
+		}
 	}
 
 	/**
@@ -1011,6 +1025,7 @@ export class WorkflowDataProxy {
 			$self: this.selfGetter(),
 			$parameter: this.nodeParameterGetter(this.activeNodeName),
 			$fidesParameter: this.fidesParameterGetter(),
+			$identity: this.fidesIdentityGetter(),
 			$position: this.itemIndex,
 			$runIndex: this.runIndex,
 			$mode: this.mode,
