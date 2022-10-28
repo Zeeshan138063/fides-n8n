@@ -326,8 +326,7 @@ export class HttpRequest implements INodeType {
 			const rawBodyParams = this.getNodeParameter('bodyParametersRaw', itemIndex, "") as string;
 			const bodyRaw = this.getNodeParameter('bodyRaw', itemIndex, false);
 			if (rawBodyParams){
-				if (!bodyRaw){ // todo - better check to prevent both from being set
-					console.log(requestOptions.body);
+				if (!bodyRaw){
 					throw new NodeOperationError(
 						this.getNode(),
 						'Errored state - you cannot pass raw body params if the body raw flag is false!',
@@ -339,7 +338,6 @@ export class HttpRequest implements INodeType {
 
 			//assume response format is JSON for Fides SaaS use case
 			requestOptions.json = true;
-
 
 			// Add credentials if any are set
 			if (nodeConfig.clientConfig.authentication.basicAuth){

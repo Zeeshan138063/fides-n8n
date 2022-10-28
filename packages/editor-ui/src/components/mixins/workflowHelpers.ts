@@ -334,7 +334,7 @@ export const workflowHelpers = mixins(
 
 				return this.getWorkflow(nodes, connections, copyData);
 			},
-			
+
 			// Returns a workflow instance.
 			getWorkflow (nodes: INodeUi[], connections: IConnections, copyData?: boolean): Workflow {
 				const nodeTypes = this.getNodeTypes();

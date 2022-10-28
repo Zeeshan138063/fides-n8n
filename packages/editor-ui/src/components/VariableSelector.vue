@@ -479,22 +479,16 @@ export default mixins(
 			},
 			getFidesParameters (parameterData: FidesSaaSParameters, path: string, skipParameter?: string, filterText?: string): IVariableSelectorOption[] | null {
 				const returnParameters: IVariableSelectorOption[] = [];
-				
 
-					//returnParameters.push.apply(returnParameters, this.jsonDataToFilterOption(node.parameters[parameterName], path, parameterName, filterText, undefined, undefined, skipParameter));
-					 
-					// @ts-ignore 
-					//returnParameters.push.apply(returnParameters, this.jsonDataToFilterOption(node.parameters[parameterName]['parameter'][0], path, parameterName, filterText, undefined, undefined, skipParameter));
-					if (parameterData.identity){
-						returnParameters.push.apply(returnParameters, this.jsonDataToFilterOption(parameterData.identity, "$fidesParameter", "identity", filterText, undefined, undefined, skipParameter));
-					}
+				if (parameterData.identity){
+					returnParameters.push.apply(returnParameters, this.jsonDataToFilterOption(parameterData.identity, "$fidesParameter", "identity", filterText, undefined, undefined, skipParameter));
+				}
 
-					if (parameterData.connectorParams){
-						parameterData.connectorParams.forEach( connectorParam => {
-							returnParameters.push.apply(returnParameters, this.jsonDataToFilterOption(connectorParam, "$fidesParameter", "connectorParams", filterText, undefined, undefined, skipParameter));
-						})
-					}
-						
+				if (parameterData.connectorParams){
+					parameterData.connectorParams.forEach( connectorParam => {
+						returnParameters.push.apply(returnParameters, this.jsonDataToFilterOption(connectorParam, "$fidesParameter", "connectorParams", filterText, undefined, undefined, skipParameter));
+					})
+				}
 
 				return returnParameters;
 			},
@@ -523,11 +517,7 @@ export default mixins(
 
 				if (parentNodes.length) {
 					for (const parentNode of parentNodes){
-						// If the node has an input nodes add the input data
-
-						// Check from which output to read the data.
-						// Depends on how the nodes are connected.
-						// (example "IF" node. If node is connected to "true" or to "false" output)
+						// Add input data from all parent nodes
 						const nodeConnection = this.workflow.getNodeConnectionIndexes(activeNode.name, parentNode, 'main');
 						const outputIndex = nodeConnection === undefined ? 0: nodeConnection.sourceIndex;
 						tempOutputData.push.apply(tempOutputData, this.getNodeRunDataOutput(parentNode, runData, filterText, itemIndex, 0, 'main', outputIndex, false) as IVariableSelectorOption[])
