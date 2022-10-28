@@ -13,13 +13,10 @@
 <script lang="ts">
 /* eslint-disable prefer-spread */
 import {
-HTTP_REQUEST_NODE_TYPE, IDENTITY_PARAMS_NODE_TYPE,
-	PLACEHOLDER_FILLED_AT_EXECUTION_TIME, START_NODE_TYPE, STICKY_NODE_TYPE,
+	PLACEHOLDER_FILLED_AT_EXECUTION_TIME
 } from '@/constants';
 
 import {
-FidesConnectorParam,
-FidesIdentity,
 	FidesSaaSParameters,
 	GenericValue,
 	IContextObject,
@@ -35,7 +32,6 @@ FidesIdentity,
 
 import VariableSelectorItem from '@/components/VariableSelectorItem.vue';
 import {
-	IExecutionResponse,
 	INodeUi,
 	IVariableItemSelected,
 	IVariableSelectorOption,
@@ -534,7 +530,7 @@ export default mixins(
 						// (example "IF" node. If node is connected to "true" or to "false" output)
 						const nodeConnection = this.workflow.getNodeConnectionIndexes(activeNode.name, parentNode, 'main');
 						const outputIndex = nodeConnection === undefined ? 0: nodeConnection.sourceIndex;
-						tempOutputData.push.apply(tempOutputData, this.getNodeRunDataOutput(parentNode, runData, filterText, itemIndex, 0, 'main', outputIndex, true) as IVariableSelectorOption[])
+						tempOutputData.push.apply(tempOutputData, this.getNodeRunDataOutput(parentNode, runData, filterText, itemIndex, 0, 'main', outputIndex, false) as IVariableSelectorOption[])
 					}	
 				}
 				
