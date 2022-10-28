@@ -24,7 +24,7 @@ class HttpRequest(Node):
         super().__init__(node)
         self.method = node["parameters"].get("requestMethod", "GET")
         self.path = node["parameters"]["path"]
-        self.data_path = node["parameters"]["dataPath"]
+        self.data_path = node["parameters"].get("dataPath", "")
         self.param_values = []
         query_params_ui = node["parameters"].get("queryParametersUi", {})
         if query_params_ui:
@@ -71,7 +71,9 @@ class HttpRequest(Node):
         # currently we only support read requests - later we'll need to update
         # for update request support
         endpoint = {"name": self.name, "requests": {}}
-        read_request = {"method": self.method, "path": self.path, "data_path": self.data_path}
+        read_request = {"method": self.method, "path": self.path}
+        if self.data_path:
+            read_request["data_path"] = self.data_path
         if hasattr(self, "query_params"):
             read_request["query_params"] = self.query_params  # type: ignore
         if hasattr(self, "headers"):
