@@ -91,7 +91,19 @@ export class HttpRequest implements INodeType {
 				description: 'The URL path to make the request to. This value is appended to the base `host` configured in the workspace\'s Client Config node.',
 				required: true,
 			},
-	
+			{
+				displayName: 'Raw Body?',
+				name: 'bodyRaw',
+				type: 'boolean',
+				default: false,
+				description:
+					'Whether the body parameter should be set via the value-key pair UI or as a raw string value',
+				displayOptions: {
+					show: {
+						requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
+					}
+				}
+			},
 			{
 				displayName: 'Body Parameters',
 				name: 'bodyParametersUi',
@@ -103,6 +115,7 @@ export class HttpRequest implements INodeType {
 				displayOptions: {
 					show: {
 						requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
+						bodyRaw: [false],
 					},
 				},
 				description: 'The body parameter to send',
@@ -129,6 +142,19 @@ export class HttpRequest implements INodeType {
 						],
 					},
 				],
+			},
+			{
+				displayName: 'Body - Raw',
+				name: 'bodyParametersRaw',
+				type: 'json',
+				displayOptions: {
+					show: {
+						requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
+						bodyRaw: [true]
+					},
+				},
+				default: '',
+				description: 'Body as a raw string',
 			},
 
 			{
@@ -297,7 +323,19 @@ export class HttpRequest implements INodeType {
 				}
 			}
 
-
+			const rawBodyParams = this.getNodeParameter('bodyParametersRaw', itemIndex, "") as string;
+			const bodyRaw = this.getNodeParameter('bodyRaw', itemIndex, false);
+			if (rawBodyParams){
+				if (!bodyRaw){ // todo - better check to prevent both from being set
+					console.log(requestOptions.body);
+					throw new NodeOperationError(
+						this.getNode(),
+						'Errored state - you cannot pass raw body params if the body raw flag is false!',
+						{ itemIndex },
+					);
+				}
+				requestOptions['body'] = rawBodyParams;
+			}
 
 			//assume response format is JSON for Fides SaaS use case
 			requestOptions.json = true;
