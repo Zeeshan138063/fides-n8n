@@ -14,9 +14,9 @@
 		{
 			"parameters": {
 				"protocol": "https",
-				"host": "ethyca-test.zendesk.com",
+				"host": "** REDACTED** ",
 				"authentication": "basic",
-				"username": "connectors@ethyca.com/token",
+				"username": "** REDACTED **",
 				"password": "** REDACTED **"
 			},
 			"id": "a2f9a80d-c845-4068-9461-ac6d4306de1e",

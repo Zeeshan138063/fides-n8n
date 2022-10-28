@@ -1,9 +1,11 @@
 from collections import namedtuple
 from enum import Enum
-from typing import Any, Dict, Optional
+from json import dumps
+from typing import Any, Dict, List
 
 from models.authentication import Authentication, AuthenticationType
 from models.fides_config_element import FidesConfigElement
+from utils.fides_config_utils import process_field_params
 
 
 class Node(FidesConfigElement):
@@ -18,26 +20,67 @@ class Node(FidesConfigElement):
 class HttpRequest(Node):
     """HTTP request node"""
 
-    method: str
-    path: str
-    query_params: Optional[Dict[str, Any]]
-
     def __init__(self, node):
         super().__init__(node)
-        self.method = node["parameters"].get("method", "GET")
+        self.method = node["parameters"].get("requestMethod", "GET")
         self.path = node["parameters"]["path"]
-        self.query_params = [
-            {"name": parameter["name"], "value": parameter["value"]}
-            for parameter in node["parameters"]["queryParametersUi"]["parameter"]
-        ]
+        self.param_values = []
+        query_params_ui = node["parameters"].get("queryParametersUi", {})
+        if query_params_ui:
+            self.query_params = [
+                {
+                    "name": parameter["name"],
+                    "value": process_field_params(
+                        parameter["value"], self.param_values
+                    ),
+                }
+                for parameter in query_params_ui["parameter"]
+            ]
+
+        header_params_ui = node["parameters"].get("headerParametersUi", {})
+        if header_params_ui:
+            self.headers = [
+                {
+                    "name": parameter["name"],
+                    "value": process_field_params(
+                        parameter["value"], self.param_values
+                    ),
+                }
+                for parameter in header_params_ui["parameter"]
+            ]
+
+        raw_body_param = node["parameters"].get("bodyParametersRaw", {})
+        if raw_body_param:
+            self.body = process_field_params(raw_body_param, self.param_values)
+
+        body_params_ui = node["parameters"].get("bodyParametersUi", {})
+        if body_params_ui:
+            self.body = dumps(
+                {
+                    parameter["name"]: process_field_params(
+                        parameter["value"], self.param_values
+                    )
+                    for parameter in body_params_ui["parameter"]
+                }
+            )
 
     def to_fides_config(self) -> Dict[str, Any]:
         """Converts an HTTP request node to the Fides representation"""
 
-        request = {"name": self.name, "method": self.method, "path": self.path}
-        if self.query_params:
-            request["query_params"] = self.query_params  # type: ignore
-        return request
+        # currently we only support read requests - later we'll need to update
+        # for update request support
+        endpoint = {"name": self.name, "requests": {}}
+        read_request = {"method": self.method, "path": self.path}
+        if hasattr(self, "query_params"):
+            read_request["query_params"] = self.query_params  # type: ignore
+        if hasattr(self, "headers"):
+            read_request["headers"] = self.headers  # type: ignore
+        if hasattr(self, "body"):
+            read_request["body"] = self.body
+        if self.param_values:
+            read_request["param_values"] = self.param_values
+        endpoint["requests"]["read"] = read_request
+        return endpoint
 
 
 class ConnectorParams(Node):
