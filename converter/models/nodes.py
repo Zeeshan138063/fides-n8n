@@ -22,10 +22,10 @@ class HttpRequest(Node):
 
     def __init__(self, node):
         super().__init__(node)
-        self.method = node["parameters"].get("requestMethod", "GET")
-        self.path = node["parameters"]["path"]
-        self.data_path = node["parameters"].get("dataPath", "")
         self.param_values = []
+        self.method = node["parameters"].get("requestMethod", "GET")
+        self.path = process_field_params(node["parameters"]["path"], self.param_values)
+        self.data_path = node["parameters"].get("dataPath", "")
         query_params_ui = node["parameters"].get("queryParametersUi", {})
         if query_params_ui:
             self.query_params = [
