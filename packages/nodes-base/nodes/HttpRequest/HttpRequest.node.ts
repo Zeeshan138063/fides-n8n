@@ -144,6 +144,14 @@ export class HttpRequest implements INodeType {
 				],
 			},
 			{
+				displayName: 'Data Path',
+				name: 'dataPath',
+				type: 'string',
+				default: '',
+				placeholder: '',
+				description: 'Dot delimited JSON path to extract data from response body',
+			},
+			{
 				displayName: 'Body - Raw',
 				name: 'bodyParametersRaw',
 				type: 'json',
@@ -472,6 +480,14 @@ export class HttpRequest implements INodeType {
 						'Response body is not valid JSON. Change "Response Format" to "String"',
 						{ itemIndex },
 					);
+				}
+			}
+
+			const dataPath = this.getNodeParameter('dataPath', itemIndex) as string;
+			if (dataPath) {
+				const splitDataPath = dataPath.split('.');
+				for (const nextKey of splitDataPath) {
+					response = response[nextKey];
 				}
 			}
 
