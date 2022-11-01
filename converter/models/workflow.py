@@ -45,7 +45,7 @@ class Workflow:
                 "type": self.name.lower(),
                 "description": f"A sample schema representing the {self.name} connector for Fidesops",
                 "version": "0.1.0",
-								"connector_params" : self.connector_params.to_fides_config(),
+                "connector_params": self.connector_params.to_fides_config(),
                 "client_config": self.client_config.to_fides_config(),
                 "endpoints": [
                     http_request.to_fides_config()

@@ -2,6 +2,7 @@ from enum import Enum
 from typing import Any, Dict
 
 from models.fides_config_element import FidesConfigElement
+from utils.fides_config_utils import process_client_config_value
 
 
 class Authentication(FidesConfigElement):
@@ -15,8 +16,8 @@ class BasicAuthentication(Authentication):
     password: str
 
     def __init__(self, parameters: Dict[str, Any]) -> None:
-        self.username = parameters["username"]
-        self.password = parameters["password"]
+        self.username = process_client_config_value(parameters["username"])
+        self.password = process_client_config_value(parameters["password"])
 
     def to_fides_config(self) -> Dict[str, Any]:
         return {
@@ -34,7 +35,7 @@ class BearerAuthentication(Authentication):
     token: str
 
     def __init__(self, parameters: Dict[str, Any]) -> None:
-        self.token = parameters["token"]
+        self.token = process_client_config_value(parameters["token"])
 
     def to_fides_config(self) -> Dict[str, Any]:
         return {

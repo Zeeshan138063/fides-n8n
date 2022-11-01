@@ -5,7 +5,11 @@ from typing import Any, Dict, List
 
 from models.authentication import Authentication, AuthenticationType
 from models.fides_config_element import FidesConfigElement
-from utils.fides_config_utils import process_field_params, process_filter_value
+from utils.fides_config_utils import (
+    process_client_config_value,
+    process_field_params,
+    process_filter_value,
+)
 
 
 class Node(FidesConfigElement):
@@ -110,30 +114,29 @@ class ConnectorParams(Node):
 
     def __init__(self, node):
         super().__init__(node)
-        self.param_list = node.get("parameters", []).get("connectorParams", []).get("parameter", [])
+        self.param_list = (
+            node.get("parameters", []).get("connectorParams", []).get("parameter", [])
+        )
 
     def to_fides_config(self) -> Dict[str, Any]:
         """Converts a client config node to the Fides representation"""
 
         connector_params = []
         for param in self.param_list:
-          connector_param = { "name" : param["name"]}
+            connector_param = {"name": param["name"]}
 
-          default_value = param.get("defaultValue", "")
-          if default_value:
-            connector_param["default_value"] = default_value
+            default_value = param.get("defaultValue", "")
+            if default_value:
+                connector_param["default_value"] = default_value
 
-          paramOptions = param.get("paramOptions", {}).get("paramOptionsWrapper", [])
-          options = [
-						paramOption["option"]
-						for paramOption in paramOptions
-					]
+            paramOptions = param.get("paramOptions", {}).get("paramOptionsWrapper", [])
+            options = [paramOption["option"] for paramOption in paramOptions]
 
-          if options:
-            connector_param["options"] = options
-            connector_param["multiselect"] = param.get("multiselectEnabled", False)
+            if options:
+                connector_param["options"] = options
+                connector_param["multiselect"] = param.get("multiselectEnabled", False)
 
-          connector_params.append(connector_param)
+            connector_params.append(connector_param)
 
         return connector_params
 
@@ -148,7 +151,7 @@ class ClientConfig(Node):
     def __init__(self, node):
         super().__init__(node)
         self.protocol = node["parameters"]["protocol"]
-        self.host = node["parameters"]["host"]
+        self.host = process_client_config_value(node["parameters"]["host"])
         self.authentication = AuthenticationType[
             node["parameters"]["authentication"]
         ].value(node["parameters"])
