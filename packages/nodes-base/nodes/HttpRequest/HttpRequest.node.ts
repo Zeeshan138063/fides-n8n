@@ -12,7 +12,7 @@ import {
 } from 'n8n-workflow';
 
 import { OptionsWithUri } from 'request';
-import { replaceNullValues } from './GenericFunctions';
+import { filterValue, replaceNullValues } from './GenericFunctions';
 
 interface OptionData {
 	name: string;
@@ -233,6 +233,89 @@ export class HttpRequest implements INodeType {
 								type: 'string',
 								default: '',
 								description: 'Value of the parameter',
+							},
+						],
+					},
+				],
+			},
+			{
+				displayName: 'Postprocessors',
+				name: 'postprocessors',
+				placeholder: 'Add Postprocessor',
+				type: 'fixedCollection',
+				typeOptions: {
+					multipleValues: true,
+				},
+				displayOptions: {
+
+				},
+				description: 'The postprocessors to use to process the HTTP response data',
+				default: {},
+				options: [
+					{
+						name: 'postprocessor',
+						displayName: 'Postprocessor',
+						values: [
+							{
+								displayName: 'Strategy',
+								name: 'strategy',
+								type: 'options',
+								options: [
+									{
+										name: 'Filter',
+										value: 'Filter',
+									},
+								],
+								default: 'Filter',
+								description: 'Postprocessing strategy to use',
+							},
+							{
+								displayName: 'Field',
+								name: 'field',
+								type: 'string',
+								default: '',
+								description: 'Field to filter on',
+								displayOptions: {
+									show: {
+										strategy: ['Filter'],
+									}
+								}
+							},
+							{
+								displayName: 'Value',
+								name: 'value',
+								type: 'string',
+								default: '',
+								description: 'Value to filter',
+								displayOptions: {
+									show: {
+										strategy: ['Filter'],
+									}
+								}
+							},
+							{
+								displayName: 'Exact Match',
+								name: 'exact',
+								type: 'boolean',
+								default: true,
+								description: 'Whether the value must match the field exactly, or just be contained within the field',
+								displayOptions: {
+									show: {
+										strategy: ['Filter'],
+									}
+								}
+							},
+							{
+								displayName: 'Case Sensitive',
+								name: 'case_sensitive',
+								type: 'boolean',
+								default: true,
+								description: 'Whether the value case must match the field\'s',
+								displayOptions: {
+									show: {
+										strategy: ['Filter'],
+									}
+								}
 							},
 						],
 					},
@@ -491,15 +574,21 @@ export class HttpRequest implements INodeType {
 				}
 			}
 
+			const postProcessorParam = this.getNodeParameter('postprocessors', itemIndex, undefined) as IDataObject;
+			const postProcessors = postProcessorParam!.postprocessor as IDataObject[];
+			const filters = postProcessors ? postProcessors.filter(pp => pp.strategy === 'Filter') : []
+
 			if (Array.isArray(response)) {
-				response.forEach((item) =>
-					returnItems.push({
-						json: item,
-						pairedItem: {
-							item: itemIndex,
-						},
-					}),
-				);
+				response.forEach((item) => {
+					if (filterValue(item, filters)){
+						returnItems.push({
+							json: item,
+							pairedItem: {
+								item: itemIndex,
+							},
+						})
+					}
+				});
 			} else {
 				returnItems.push({
 					json: response,

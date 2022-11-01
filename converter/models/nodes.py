@@ -5,7 +5,7 @@ from typing import Any, Dict, List
 
 from models.authentication import Authentication, AuthenticationType
 from models.fides_config_element import FidesConfigElement
-from utils.fides_config_utils import process_field_params
+from utils.fides_config_utils import process_field_params, process_filter_value
 
 
 class Node(FidesConfigElement):
@@ -65,6 +65,21 @@ class HttpRequest(Node):
                 }
             )
 
+        postprocessors = node["parameters"].get("postprocessors", {})
+        if postprocessors:
+            self.postprocessors = [
+                {
+                    "strategy": postprocessor["strategy"],
+                    "configuration": {
+                        "field": postprocessor["field"],
+                        "exact": postprocessor["exact"],
+                        "case_sensitive": postprocessor["case_sensitive"],
+                        "value": process_filter_value(postprocessor["value"]),
+                    },
+                }
+                for postprocessor in postprocessors["postprocessor"]
+            ]
+
     def to_fides_config(self) -> Dict[str, Any]:
         """Converts an HTTP request node to the Fides representation"""
 
@@ -80,6 +95,8 @@ class HttpRequest(Node):
             read_request["headers"] = self.headers  # type: ignore
         if hasattr(self, "body"):
             read_request["body"] = self.body
+        if hasattr(self, "postprocessors"):
+            read_request["postprocessors"] = self.postprocessors
         if self.param_values:
             read_request["param_values"] = self.param_values
         endpoint["requests"]["read"] = read_request

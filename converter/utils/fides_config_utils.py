@@ -1,5 +1,5 @@
-from re import Match, findall, sub
-from typing import Any, Dict, List
+from re import Match, findall, search, sub
+from typing import Any, Dict, List, Union
 
 IDENTITY_REGEX: str = '(=?\{\{\$identity\["(.+?)"\]\}\})'
 DATASET_REFERENCE_REGEX: str = '(=?\{\{\$node\["(.+?)"\].json(\[".+?"\])\}\})'
@@ -14,6 +14,12 @@ def _param_token(param_name):
 def _identity_param_object(identity_key: str):
     return {
         "name": identity_key,
+        "identity": identity_key,
+    }
+
+
+def _identity_filter_param(identity_key: str):
+    return {
         "identity": identity_key,
     }
 
@@ -70,3 +76,21 @@ def process_field_params(
     # some fields from n8n come with a leading `=` - strip this if so
     processed_field_value = sub(LEADING_EQUALS_REGEX, r"\2", processed_field_value)
     return processed_field_value
+
+
+def process_filter_value(raw_value: str) -> Union[str, Dict[str, str]]:
+    """
+    Process a filter postprocessor value field. Filter postprocessors
+    can either reference a raw value, or they can reference an identity
+    parameter.
+
+    If the field references an identity parameter via an expression, this
+    function will return the appropriate dictionary object for use in the
+    SaaS configuration.
+
+    If not, then the raw value will just be returned as-is.
+    """
+    identity = search(IDENTITY_REGEX, raw_value)
+    if identity:
+        return _identity_filter_param(identity.group(2))
+    return sub(LEADING_EQUALS_REGEX, r"\2", raw_value)

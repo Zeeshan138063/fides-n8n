@@ -106,6 +106,17 @@
               "value": "={{$identity[\"email\"]}}"
             }
           ]
+        },
+        "postprocessors": {
+          "postprocessor": [
+            {
+              "strategy": "Filter",
+              "field": "email",
+              "value": "={{$identity[\"email\"]}}",
+              "exact": true,
+              "case_sensitive": true
+            }
+          ]
         }
       },
       "id": "76d3706c-595a-4b9c-937e-632110efb7fe",
