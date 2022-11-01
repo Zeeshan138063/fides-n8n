@@ -4,6 +4,7 @@ from typing import Any, Dict, List
 IDENTITY_REGEX: str = '(=?\{\{\$identity\["(.+?)"\]\}\})'
 DATASET_REFERENCE_REGEX: str = '(=?\{\{\$node\["(.+?)"\].json(\[".+?"\])\}\})'
 PATH_ELEMENT_REGEX: str = '\["(.+?)"\]'
+LEADING_EQUALS_REGEX: str = "(=?)(.+)"
 
 
 def _param_token(param_name):
@@ -66,4 +67,6 @@ def process_field_params(
     processed_field_value = sub(
         DATASET_REFERENCE_REGEX, dataset_reference_repl, processed_field_value
     )
+    # some fields from n8n come with a leading `=` - strip this if so
+    processed_field_value = sub(LEADING_EQUALS_REGEX, r"\2", processed_field_value)
     return processed_field_value
