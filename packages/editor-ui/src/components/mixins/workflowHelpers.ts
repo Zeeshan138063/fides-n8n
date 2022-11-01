@@ -5,6 +5,7 @@ import {
 	START_NODE_TYPE,
 	WEBHOOK_NODE_TYPE,
 	VIEWS,
+	CONNECTOR_PARAMS_NODE_TYPE,
 	IDENTITY_PARAMS_NODE_TYPE,
 } from '@/constants';
 
@@ -32,6 +33,7 @@ import {
 	IExecuteData,
 	INodeConnection,
 	IWebhookDescription,
+	FidesConnectorParam,
 	FidesSaaSParameters,
 	FidesIdentity,
 } from 'n8n-workflow';
@@ -360,16 +362,25 @@ export const workflowHelpers = mixins(
 
 			getFidesParameterData(nodes: INode[]): FidesSaaSParameters | undefined {
 				const identity_node = nodes.filter(node => node.type === IDENTITY_PARAMS_NODE_TYPE)[0];
-				if (identity_node){
+				const connector_params_node = nodes.filter(node => node.type === CONNECTOR_PARAMS_NODE_TYPE)[0];
+
+				if (identity_node && connector_params_node){
 					const identity_data: FidesIdentity = {
 						email: identity_node.parameters.email as string,
 						phoneNumber: identity_node.parameters.phoneNumber as string,
 					};
-	
-					//TODO: retrieve the connector params data once it's there!
-					
+
+					//@ts-ignore
+					const connector_params_data: FidesConnectorParam[] = connector_params_node.parameters.connectorParams.parameter!.map(function (param: any) {
+						return {
+							name: param.name,
+							value: param.value,
+							defaultValue: param.defaultValue,
+						};
+					});
+
 					return {
-						"connectorParams": [],
+						"connectorParams": connector_params_data,
 						"identity": identity_data,
 					};
 				} else {

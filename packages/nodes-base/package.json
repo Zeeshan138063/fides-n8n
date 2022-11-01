@@ -393,6 +393,7 @@
       "dist/nodes/Coda/Coda.node.js",
       "dist/nodes/CoinGecko/CoinGecko.node.js",
       "dist/nodes/Compression/Compression.node.js",
+      "dist/nodes/ConnectorParams/ConnectorParams.node.js",
       "dist/nodes/Contentful/Contentful.node.js",
       "dist/nodes/ConvertKit/ConvertKit.node.js",
       "dist/nodes/ConvertKit/ConvertKitTrigger.node.js",

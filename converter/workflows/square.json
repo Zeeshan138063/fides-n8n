@@ -24,23 +24,23 @@
       "type": "n8n-nodes-base.identityParams",
       "typeVersion": 2,
       "position": [
-        380,
+        600,
         220
       ]
     },
     {
       "parameters": {
         "protocol": "https",
-        "host": "** REDACTED **",
+        "host": "={{$connectorParams[\"domain\"]}}",
         "authentication": "bearer",
-        "token": "** REDACTED **"
+        "token": "={{$connectorParams[\"access_token\"]}}"
       },
       "id": "5bb87aae-84f3-410a-b51f-125b988052d6",
       "name": "Client Config",
       "type": "n8n-nodes-base.clientConfig",
       "typeVersion": 2,
       "position": [
-        600,
+        820,
         220
       ]
     },
@@ -52,15 +52,16 @@
         "dataPath": "customers",
         "bodyParametersRaw": "={\n              \"query\": {\n                \"filter\": {\n                  \"email_address\": {\n                    \"exact\": \"{{$identity[\"email\"]}}\"\n                  }\n                }\n              }\n            }",
         "headerParametersUi": {},
-        "queryParametersUi": {}
+        "queryParametersUi": {},
+        "postprocessors": {}
       },
       "id": "aef1adf6-a9d4-4c50-9cec-fb3be6c1c563",
       "name": "Customer",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 2,
       "position": [
-        820,
-        220
+        1040,
+        100
       ]
     },
     {
@@ -71,15 +72,16 @@
         "dataPath": "orders",
         "bodyParametersRaw": "={\n                \"location_ids\": [\n                    \"{{$node[\"Locations\"].json[\"id\"]}}\"\n                ],\n                \"query\": {\n                    \"filter\": {\n                        \"customer_filter\": {\n                            \"customer_ids\": [\n                                \"{{$node[\"Customer\"].json[\"id\"]}}\"\n                            ]\n                        }\n                    }\n                }\n            }",
         "headerParametersUi": {},
-        "queryParametersUi": {}
+        "queryParametersUi": {},
+        "postprocessors": {}
       },
       "id": "09d1ea79-48c5-4755-a281-8bb7fc11e162",
       "name": "Orders",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 2,
       "position": [
-        1360,
-        360
+        1340,
+        220
       ]
     },
     {
@@ -95,15 +97,42 @@
               "value": "={{$identity[\"email\"]}}"
             }
           ]
-        }
+        },
+        "postprocessors": {}
       },
       "id": "5aec5ee5-7eb1-452a-b5ac-97038928cefa",
       "name": "Locations",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 2,
       "position": [
-        820,
-        440
+        1040,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "connectorParams": {
+          "parameter": [
+            {
+              "name": "domain",
+              "defaultValue": "",
+              "value": "** REDACTED **"
+            },
+            {
+              "name": "access_token",
+              "defaultValue": "",
+              "value": "** REDACTED **"
+            }
+          ]
+        }
+      },
+      "id": "c3da1f2c-35c5-4e6b-a2e4-87d7d9d40d26",
+      "name": "Connector Params",
+      "type": "n8n-nodes-base.connectorParams",
+      "typeVersion": 2,
+      "position": [
+        380,
+        220
       ]
     }
   ],
@@ -113,7 +142,7 @@
       "main": [
         [
           {
-            "node": "Identity Params",
+            "node": "Connector Params",
             "type": "main",
             "index": 0
           }
@@ -158,11 +187,6 @@
         ]
       ]
     },
-    "Orders": {
-      "main": [
-        []
-      ]
-    },
     "Locations": {
       "main": [
         [
@@ -173,12 +197,34 @@
           }
         ]
       ]
+    },
+    "Connector Params": {
+      "main": [
+        [
+          {
+            "node": "Identity Params",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {},
   "fidesParameterData": {
-    "connectorParams": [],
+    "connectorParams": [
+      {
+        "name": "domain",
+        "value": "** REDACTED **",
+        "defaultValue": ""
+      },
+      {
+        "name": "access_token",
+        "value": "** REDACTED **",
+        "defaultValue": ""
+      }
+    ],
     "identity": {
       "email": "connector@ethyca.com",
       "phoneNumber": ""
