@@ -1,9 +1,5 @@
 import { IExecuteFunctions } from 'n8n-core';
-import {
-	INodeExecutionData,
-	INodeType,
-	INodeTypeDescription,
-} from 'n8n-workflow';
+import { INodeExecutionData, INodeType, INodeTypeDescription } from 'n8n-workflow';
 
 export class ConnectorParams implements INodeType {
 	description: INodeTypeDescription = {
@@ -20,55 +16,86 @@ export class ConnectorParams implements INodeType {
 		},
 		inputs: ['main'],
 		outputs: ['main'],
-		credentials: [
-		],
+		credentials: [],
 		maxNodes: 1,
-		properties: [{
-			displayName: '',
-			name: 'connectorParams',
-			placeholder: 'Add Param',
-			type: 'fixedCollection',
-			typeOptions: {
-				multipleValues: true,
-			},
-			displayOptions: {
-
-			},
-			description: 'Connector parameters to set',
-			default: {},
-			options: [
-				{
-					name: 'parameter',
-					displayName: '',
-					values: [
-						{
-							displayName: 'Name',
-							name: 'name',
-							type: 'string',
-							default: '',
-							description: 'Name of the parameter',
-						},
-						{
-							displayName: 'Default Value',
-							name: 'defaultValue',
-							type: 'string',
-							default: '',
-							description: 'Default value to set for the parameter',
-						},
-						{
-							displayName: 'N8N Execution Value',
-							name: 'value',
-							type: 'string',
-							default: '',
-							description: 'Value to set for n8n execution',
-						},
-					],
+		properties: [
+			{
+				displayName: '',
+				name: 'connectorParams',
+				placeholder: 'Add Param',
+				type: 'fixedCollection',
+				typeOptions: {
+					multipleValues: true,
 				},
-			],
-		},
+				displayOptions: {},
+				description: 'Connector parameters to set',
+				default: {},
+				options: [
+					{
+						name: 'parameter',
+						displayName: '',
+						values: [
+							{
+								displayName: 'Name',
+								name: 'name',
+								type: 'string',
+								default: '',
+								description: 'Name of the parameter',
+							},
+							{
+								displayName: 'Default Value',
+								name: 'defaultValue',
+								type: 'string',
+								default: '',
+								description: 'Default value to set for the parameter',
+							},
+							{
+								displayName: 'N8N Execution Value',
+								name: 'value',
+								type: 'string',
+								default: '',
+								description: 'Value to set for n8n execution',
+							},
+							{
+								displayName: 'Options',
+								name: 'paramOptions',
+								placeholder: 'Add Option',
+								type: 'fixedCollection',
+								typeOptions: {
+									multipleValues: true,
+								},
+								description: 'Allowed option for parameter value',
+								default: {},
+								options: [
+									{
+										name: 'paramOptionsWrapper',
+										displayName: '',
+										values: [
+											{
+												displayName: 'Option',
+												name: 'option',
+												type: 'string',
+												default: '',
+												description: 'Allowed option for parameter value',
+											},
+										],
+									},
+								],
+							},
+							{
+								displayName: 'Multiselect',
+								name: 'multiselectEnabled',
+								description:
+									'Whether multiple values from the defined options may be used on any given parameterization',
+								type: 'boolean',
+								default: false,
+							},
+						],
+					},
+				],
+			},
 		],
 	};
-
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		const items = this.getInputData();

@@ -118,9 +118,21 @@ class ConnectorParams(Node):
         connector_params = []
         for param in self.param_list:
           connector_param = { "name" : param["name"]}
+
           default_value = param.get("defaultValue", "")
           if default_value:
             connector_param["default_value"] = default_value
+
+          paramOptions = param.get("paramOptions", {}).get("paramOptionsWrapper", [])
+          options = [
+						paramOption["option"]
+						for paramOption in paramOptions
+					]
+
+          if options:
+            connector_param["options"] = options
+            connector_param["multiselect"] = param.get("multiselectEnabled", False)
+
           connector_params.append(connector_param)
 
         return connector_params
