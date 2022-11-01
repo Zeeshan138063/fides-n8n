@@ -1,0 +1,77 @@
+import { IExecuteFunctions } from 'n8n-core';
+import {
+	INodeExecutionData,
+	INodeType,
+	INodeTypeDescription,
+} from 'n8n-workflow';
+
+export class ConnectorParams implements INodeType {
+	description: INodeTypeDescription = {
+		displayName: 'Connector Params',
+		name: 'connectorParams',
+		icon: 'fa:at',
+		group: ['input'],
+		version: [1, 2],
+		subtitle: '',
+		description: 'Connector parameters',
+		defaults: {
+			name: 'Connector Params',
+			color: '#2200DD',
+		},
+		inputs: ['main'],
+		outputs: ['main'],
+		credentials: [
+		],
+		maxNodes: 1,
+		properties: [{
+			displayName: '',
+			name: 'connectorParams',
+			placeholder: 'Add Param',
+			type: 'fixedCollection',
+			typeOptions: {
+				multipleValues: true,
+			},
+			displayOptions: {
+
+			},
+			description: 'Connector parameters to set',
+			default: {},
+			options: [
+				{
+					name: 'parameter',
+					displayName: '',
+					values: [
+						{
+							displayName: 'Name',
+							name: 'name',
+							type: 'string',
+							default: '',
+							description: 'Name of the parameter',
+						},
+						{
+							displayName: 'Default Value',
+							name: 'defaultValue',
+							type: 'string',
+							default: '',
+							description: 'Default value to set for the parameter',
+						},
+						{
+							displayName: 'N8N Execution Value',
+							name: 'value',
+							type: 'string',
+							default: '',
+							description: 'Value to set for n8n execution',
+						},
+					],
+				},
+			],
+		},
+		],
+	};
+
+
+	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
+		const items = this.getInputData();
+		return this.prepareOutputData(items);
+	}
+}
