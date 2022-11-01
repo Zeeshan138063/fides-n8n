@@ -470,8 +470,8 @@ export default mixins(
 					}
 
 					//returnParameters.push.apply(returnParameters, this.jsonDataToFilterOption(node.parameters[parameterName], path, parameterName, filterText, undefined, undefined, skipParameter));
-					 
-					// @ts-ignore 
+
+					// @ts-ignore
 					returnParameters.push.apply(returnParameters, this.jsonDataToFilterOption(node.parameters[parameterName]['parameter'][0], path, parameterName, filterText, undefined, undefined, skipParameter));
 				}
 
@@ -521,11 +521,11 @@ export default mixins(
 						const nodeConnection = this.workflow.getNodeConnectionIndexes(activeNode.name, parentNode, 'main');
 						const outputIndex = nodeConnection === undefined ? 0: nodeConnection.sourceIndex;
 						tempOutputData.push.apply(tempOutputData, this.getNodeRunDataOutput(parentNode, runData, filterText, itemIndex, 0, 'main', outputIndex, false) as IVariableSelectorOption[])
-					}	
+					}
 				}
-				
+
 				if (tempOutputData && tempOutputData.length > 0) {
-					returnData.push( 
+					returnData.push(
 						// put our output data under Dataset References for Fides variable selector
 						{
 							name: this.$locale.baseText('variableSelector.datasetReferences'),
@@ -533,7 +533,7 @@ export default mixins(
 						},
 					);
 				}
-				
+
 				// -----------------------------------------
 				// Fides - add global connector params
 				// -----------------------------------------
@@ -553,7 +553,14 @@ export default mixins(
 							options: this.jsonDataToFilterOption(this.workflow.fidesParameterData.identity.phoneNumber, "$identity", "phoneNumber", filterText, undefined, undefined, undefined),
 						})
 					}
-					// TODO: handle connector param data
+
+					this.workflow.fidesParameterData.connectorParams.forEach(connectorParam => {
+						//@ts-ignore
+						returnData.push({
+							name: this.$locale.baseText('variableSelector.connectorParams'),
+							options: this.jsonDataToFilterOption(connectorParam.value || connectorParam.defaultValue || "Not Set", "$connectorParams", connectorParam.name, filterText, undefined, undefined, undefined),
+						})
+					});
 
 				}
 

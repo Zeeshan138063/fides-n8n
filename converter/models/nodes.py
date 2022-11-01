@@ -106,8 +106,26 @@ class HttpRequest(Node):
 class ConnectorParams(Node):
     """Connector params node"""
 
+    protocol: str
+    host: str
+    authentication: Authentication
+
     def __init__(self, node):
         super().__init__(node)
+        self.param_list = node.get("parameters", []).get("connectorParams", []).get("parameter", [])
+
+    def to_fides_config(self) -> Dict[str, Any]:
+        """Converts a client config node to the Fides representation"""
+
+        connector_params = []
+        for param in self.param_list:
+          connector_param = { "name" : param["name"]}
+          default_value = param.get("defaultValue", "")
+          if default_value:
+            connector_param["default_value"] = default_value
+          connector_params.append(connector_param)
+
+        return connector_params
 
 
 class ClientConfig(Node):
