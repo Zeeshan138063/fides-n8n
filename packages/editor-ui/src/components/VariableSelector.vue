@@ -554,13 +554,15 @@ export default mixins(
 						})
 					}
 
+					let connectorParamData: IVariableSelectorOption[] = []
 					this.workflow.fidesParameterData.connectorParams.forEach(connectorParam => {
-						//@ts-ignore
-						returnData.push({
-							name: this.$locale.baseText('variableSelector.connectorParams'),
-							options: this.jsonDataToFilterOption(connectorParam.value || connectorParam.defaultValue || "Not Set", "$connectorParams", connectorParam.name, filterText, undefined, undefined, undefined),
-						})
+						connectorParamData.push.apply(connectorParamData, this.jsonDataToFilterOption(connectorParam.value || connectorParam.defaultValue || "Not Set", "$connectorParams", connectorParam.name, filterText, undefined, undefined, undefined))
 					});
+
+					returnData.push({
+						name: this.$locale.baseText('variableSelector.connectorParams'),
+						options: this.sortOptions(connectorParamData)
+					})
 
 				}
 
