@@ -106,9 +106,7 @@ class HttpRequest(Node):
 class ConnectorParams(Node):
     """Connector params node"""
 
-    protocol: str
-    host: str
-    authentication: Authentication
+    param_list: List
 
     def __init__(self, node):
         super().__init__(node)
