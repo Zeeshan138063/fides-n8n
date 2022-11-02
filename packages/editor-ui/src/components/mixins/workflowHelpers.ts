@@ -364,28 +364,30 @@ export const workflowHelpers = mixins(
 				const identity_node = nodes.filter(node => node.type === IDENTITY_PARAMS_NODE_TYPE)[0];
 				const connector_params_node = nodes.filter(node => node.type === CONNECTOR_PARAMS_NODE_TYPE)[0];
 
-				if (identity_node && connector_params_node){
-					const identity_data: FidesIdentity = {
+				let identity_data = undefined;
+				if (identity_node){
+					identity_data = {
 						email: identity_node.parameters.email as string,
 						phoneNumber: identity_node.parameters.phoneNumber as string,
 					};
+				}
 
+				let connector_params_data = undefined;
+				if (connector_params_node){
 					//@ts-ignore
-					const connector_params_data: FidesConnectorParam[] = connector_params_node.parameters.connectorParams.parameter!.map(function (param: any) {
+					connector_params_data = connector_params_node.parameters.connectorParams.parameter!.map(function (param: any) {
 						return {
 							name: param.name,
 							value: param.value,
 							defaultValue: param.defaultValue,
 						};
 					});
-
-					return {
-						"connectorParams": connector_params_data,
-						"identity": identity_data,
-					};
-				} else {
-					return undefined;
 				}
+
+				return {
+					"identity": identity_data as FidesIdentity || {},
+					"connectorParams": connector_params_data as FidesConnectorParam[] || [],
+				};
 			},
 
 			// Returns the currently loaded workflow as JSON.
