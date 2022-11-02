@@ -62,6 +62,7 @@ export class ClientConfig implements INodeType {
 			{
 				displayName: 'Authentication',
 				name: 'authentication',
+				noDataExpression: true,
 				type: 'options',
 				options: [
 					{

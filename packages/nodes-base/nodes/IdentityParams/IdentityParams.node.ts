@@ -33,6 +33,7 @@ export class IdentityParams implements INodeType {
 				displayName: 'Email',
 				name: 'email',
 				placeholder: 'test@example.com',
+				noDataExpression: true,
 				default: '',
 				type: 'string',
 				description: "An email identity value to use for execution testing"
@@ -41,6 +42,7 @@ export class IdentityParams implements INodeType {
 				displayName: 'Phone Number',
 				name: 'phoneNumber',
 				placeholder: '999-999-9999',
+				noDataExpression: true,
 				default: '',
 				type: 'string',
 				description: "A phone number identity value to use for execution testing"

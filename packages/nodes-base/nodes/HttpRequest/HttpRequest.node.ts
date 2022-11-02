@@ -49,6 +49,7 @@ export class HttpRequest implements INodeType {
 				displayName: 'Request Method',
 				name: 'requestMethod',
 				type: 'options',
+				noDataExpression: true,
 				options: [
 					{
 						name: 'DELETE',
@@ -95,6 +96,7 @@ export class HttpRequest implements INodeType {
 				displayName: 'Raw Body?',
 				name: 'bodyRaw',
 				type: 'boolean',
+				noDataExpression: true,
 				default: false,
 				description:
 					'Whether the body parameter should be set via the value-key pair UI or as a raw string value',
@@ -147,6 +149,7 @@ export class HttpRequest implements INodeType {
 				displayName: 'Data Path',
 				name: 'dataPath',
 				type: 'string',
+				noDataExpression: true,
 				default: '',
 				placeholder: '',
 				description: 'Dot delimited JSON path to extract data from response body',
@@ -260,6 +263,7 @@ export class HttpRequest implements INodeType {
 								displayName: 'Strategy',
 								name: 'strategy',
 								type: 'options',
+								noDataExpression: true,
 								options: [
 									{
 										name: 'Filter',
@@ -273,6 +277,7 @@ export class HttpRequest implements INodeType {
 								displayName: 'Field',
 								name: 'field',
 								type: 'string',
+								noDataExpression: true,
 								default: '',
 								description: 'Field to filter on',
 								displayOptions: {
@@ -298,6 +303,7 @@ export class HttpRequest implements INodeType {
 								name: 'exact',
 								type: 'boolean',
 								default: true,
+								noDataExpression: true,
 								description: 'Whether the value must match the field exactly, or just be contained within the field',
 								displayOptions: {
 									show: {
@@ -309,6 +315,7 @@ export class HttpRequest implements INodeType {
 								displayName: 'Case Sensitive',
 								name: 'case_sensitive',
 								type: 'boolean',
+								noDataExpression: true,
 								default: true,
 								description: 'Whether the value case must match the field\'s',
 								displayOptions: {
