@@ -48,6 +48,7 @@ import {
 	IRun,
 	IRunNodeResponse,
 	NodeParameterValueType,
+	FidesSaaSParameters,
 } from './Interfaces';
 import { IDeferredPromise } from './DeferredPromise';
 
@@ -66,6 +67,8 @@ export class Workflow {
 	name: string | undefined;
 
 	nodes: INodes = {};
+
+	fidesParameterData: FidesSaaSParameters | undefined;
 
 	connectionsBySourceNode: IConnections;
 
@@ -96,11 +99,13 @@ export class Workflow {
 		staticData?: IDataObject;
 		settings?: IWorkflowSettings;
 		pinData?: IPinData;
+		fidesParameterData?: FidesSaaSParameters;
 	}) {
 		this.id = parameters.id;
 		this.name = parameters.name;
 		this.nodeTypes = parameters.nodeTypes;
 		this.pinData = parameters.pinData;
+		this.fidesParameterData = parameters.fidesParameterData;
 
 		// Save nodes in workflow as object to be able to get the
 		// nodes easily by its name.

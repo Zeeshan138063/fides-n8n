@@ -5,6 +5,8 @@ import {
 	START_NODE_TYPE,
 	WEBHOOK_NODE_TYPE,
 	VIEWS,
+	CONNECTOR_PARAMS_NODE_TYPE,
+	IDENTITY_PARAMS_NODE_TYPE,
 } from '@/constants';
 
 import {
@@ -31,6 +33,9 @@ import {
 	IExecuteData,
 	INodeConnection,
 	IWebhookDescription,
+	FidesConnectorParam,
+	FidesSaaSParameters,
+	FidesIdentity,
 } from 'n8n-workflow';
 
 import {
@@ -339,9 +344,7 @@ export const workflowHelpers = mixins(
 				if (workflowId === PLACEHOLDER_EMPTY_WORKFLOW_ID) {
 					workflowId = undefined;
 				}
-
 				const workflowName = this.$store.getters.workflowName;
-
 				cachedWorkflow = new Workflow({
 					id: workflowId,
 					name: workflowName,
@@ -351,9 +354,40 @@ export const workflowHelpers = mixins(
 					nodeTypes,
 					settings: this.$store.getters.workflowSettings,
 					pinData: this.$store.getters.pinData,
+					fidesParameterData: this.getFidesParameterData(nodes),
 				});
 
 				return cachedWorkflow;
+			},
+
+			getFidesParameterData(nodes: INode[]): FidesSaaSParameters | undefined {
+				const identity_node = nodes.filter(node => node.type === IDENTITY_PARAMS_NODE_TYPE)[0];
+				const connector_params_node = nodes.filter(node => node.type === CONNECTOR_PARAMS_NODE_TYPE)[0];
+
+				let identity_data = undefined;
+				if (identity_node){
+					identity_data = {
+						email: identity_node.parameters.email as string,
+						phoneNumber: identity_node.parameters.phoneNumber as string,
+					};
+				}
+
+				let connector_params_data = undefined;
+				if (connector_params_node){
+					//@ts-ignore
+					connector_params_data = connector_params_node.parameters.connectorParams.parameter!.map(function (param: any) {
+						return {
+							name: param.name,
+							value: param.value,
+							defaultValue: param.defaultValue,
+						};
+					});
+				}
+
+				return {
+					"identity": identity_data as FidesIdentity || {},
+					"connectorParams": connector_params_data as FidesConnectorParam[] || [],
+				};
 			},
 
 			// Returns the currently loaded workflow as JSON.
@@ -383,6 +417,7 @@ export const workflowHelpers = mixins(
 					active: this.$store.getters.isActive,
 					settings: this.$store.getters.workflowSettings,
 					tags: this.$store.getters.workflowTags,
+					fidesParameterData: this.getFidesParameterData(nodes),
 				};
 
 				const workflowId = this.$store.getters.workflowId;

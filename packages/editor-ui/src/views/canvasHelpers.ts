@@ -583,8 +583,13 @@ export const resetConnection = (connection: Connection) => {
 };
 
 export const getRunItemsLabel = (output: {total: number, iterations: number}): string => {
-	let label = `${output.total}`;
-	label = output.total > 1 ? `${label} items` : `${label} item`;
+	// decrement the output.total by 1 since we're passing in metadata along with the node outputs
+	let total = output.total - 1;
+	if (total == 0) {
+		return '';
+	}
+	let label = `${total}`;
+	label = total > 1 ? `${label} items` : `${label} item`;
 	label = output.iterations > 1 ? `${label} total` : label;
 	return label;
 };

@@ -160,6 +160,53 @@ export class WorkflowDataProxy {
 	}
 
 	/**
+	 * Returns a proxy which allows to query the workflow's Fides Parameter Data
+	 *
+	 * @private
+	 * @returns
+	 * @memberof WorkflowDataGetter
+	 */
+	private fidesParameterGetter() {
+		return this.workflow.fidesParameterData;
+	}
+
+	/**
+	 * Returns a proxy which allows to query the workflow's Fides Identity Data
+	 *
+	 * @private
+	 * @returns
+	 * @memberof WorkflowDataGetter
+	 */
+	private fidesIdentityGetter() {
+		if (this.workflow.fidesParameterData) {
+			return this.workflow.fidesParameterData.identity;
+		} else {
+			return undefined;
+		}
+	}
+
+	/**
+	 * Returns a proxy which allows to query the workflow's Fides Connector Params Data
+	 *
+	 * @private
+	 * @returns
+	 * @memberof WorkflowDataGetter
+	 */
+	private fidesConnectorParamsGetter() {
+		if (this.workflow.fidesParameterData) {
+			const formattedParamsObject = {};
+			this.workflow.fidesParameterData.connectorParams.forEach((connectorParam) => {
+				//@ts-ignore
+				formattedParamsObject[connectorParam.name] =
+					connectorParam.value || connectorParam.defaultValue || 'Not Set';
+			});
+			return formattedParamsObject;
+		} else {
+			return undefined;
+		}
+	}
+
+	/**
 	 * Returns a proxy which allows to query parameter data of a given node
 	 *
 	 * @private
@@ -998,6 +1045,9 @@ export class WorkflowDataProxy {
 			$node: this.nodeGetter(),
 			$self: this.selfGetter(),
 			$parameter: this.nodeParameterGetter(this.activeNodeName),
+			$fidesParameter: this.fidesParameterGetter(),
+			$identity: this.fidesIdentityGetter(),
+			$connectorParams: this.fidesConnectorParamsGetter(),
 			$position: this.itemIndex,
 			$runIndex: this.runIndex,
 			$mode: this.mode,

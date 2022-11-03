@@ -1,5 +1,5 @@
 <template>
-	<div @keydown.stop class="fixed-collection-parameter">
+	<div @keydown.stop class="fixed-collection-parameter" :class="{ 'no-display-name' : parameter.displayName === ''}" >
 		<div v-if="getProperties.length === 0" class="no-items-exist">
 			<n8n-text size="small">{{ $locale.baseText('fixedCollectionParameter.currentlyNoItemsExist') }}</n8n-text>
 		</div>
@@ -20,6 +20,7 @@
 					v-for="(value, index) in values[property.name]"
 					:key="property.name + index"
 					class="parameter-item"
+					:class="{ 'no-display-name' : property.displayName === ''}"
 				>
 					<div class="parameter-item-wrapper">
 						<div class="delete-option" v-if="!isReadOnly">
@@ -56,7 +57,7 @@
 					</div>
 				</div>
 			</div>
-			<div v-else class="parameter-item">
+			<div v-else class="parameter-item" :class="{ 'no-display-name' : property.displayName === '' }">
 				<div class="parameter-item-wrapper">
 					<div class="delete-option" v-if="!isReadOnly">
 						<font-awesome-icon
@@ -71,6 +72,7 @@
 						:nodeValues="nodeValues"
 						:path="getPropertyPath(property.name)"
 						class="parameter-item"
+						:class="{ 'no-display-name' : property.displayName === ''}"
 						@valueChanged="valueChanged"
 						:hideDelete="true"
 					/>
@@ -290,10 +292,6 @@ export default mixins(genericHelpers)
 	}
 }
 
-.fixed-collection-parameter {
-	padding-left: var(--spacing-s);
-}
-
 .fixed-collection-parameter-property {
 	margin: var(--spacing-xs) 0;
 }
@@ -326,6 +324,14 @@ export default mixins(genericHelpers)
 			}
 		}
 	}
+}
+
+.parameter-item.no-display-name {
+	padding-left: var(--spacing-s) !important;
+}
+
+.no-display-name {
+	padding-left: 0 !important;
 }
 
 .no-items-exist {

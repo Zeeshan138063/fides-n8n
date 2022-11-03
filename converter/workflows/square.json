@@ -1,0 +1,238 @@
+{
+  "name": "Square",
+  "nodes": [
+    {
+      "parameters": {
+        "notice": ""
+      },
+      "id": "5c0bf242-cc26-41fe-81b5-978631dbec64",
+      "name": "Start",
+      "type": "n8n-nodes-base.start",
+      "typeVersion": 1,
+      "position": [
+        175,
+        235
+      ]
+    },
+    {
+      "parameters": {
+        "email": "connector@ethyca.com",
+        "phoneNumber": ""
+      },
+      "id": "a6c40350-48ef-4585-b711-f04af38f0f81",
+      "name": "Identity Params",
+      "type": "n8n-nodes-base.identityParams",
+      "typeVersion": 2,
+      "position": [
+        600,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "protocol": "https",
+        "host": "={{$connectorParams[\"domain\"]}}",
+        "authentication": "bearer",
+        "token": "={{$connectorParams[\"access_token\"]}}"
+      },
+      "id": "5bb87aae-84f3-410a-b51f-125b988052d6",
+      "name": "Client Config",
+      "type": "n8n-nodes-base.clientConfig",
+      "typeVersion": 2,
+      "position": [
+        820,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "path": "/v2/customers/search",
+        "bodyRaw": true,
+        "dataPath": "customers",
+        "bodyParametersRaw": "={\n              \"query\": {\n                \"filter\": {\n                  \"email_address\": {\n                    \"exact\": \"{{$identity[\"email\"]}}\"\n                  }\n                }\n              }\n            }",
+        "headerParametersUi": {},
+        "queryParametersUi": {},
+        "postprocessors": {}
+      },
+      "id": "aef1adf6-a9d4-4c50-9cec-fb3be6c1c563",
+      "name": "Customer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "path": "/v2/orders/search",
+        "bodyRaw": true,
+        "dataPath": "orders",
+        "bodyParametersRaw": "={\n                \"location_ids\": [\n                    \"{{$node[\"Locations\"].json[\"id\"]}}\"\n                ],\n                \"query\": {\n                    \"filter\": {\n                        \"customer_filter\": {\n                            \"customer_ids\": [\n                                \"{{$node[\"Customer\"].json[\"id\"]}}\"\n                            ]\n                        }\n                    }\n                }\n            }",
+        "headerParametersUi": {},
+        "queryParametersUi": {},
+        "postprocessors": {}
+      },
+      "id": "09d1ea79-48c5-4755-a281-8bb7fc11e162",
+      "name": "Orders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "requestMethod": "GET",
+        "path": "/v2/locations",
+        "dataPath": "locations",
+        "headerParametersUi": {},
+        "queryParametersUi": {
+          "parameter": [
+            {
+              "name": "email",
+              "value": "={{$identity[\"email\"]}}"
+            }
+          ]
+        },
+        "postprocessors": {}
+      },
+      "id": "5aec5ee5-7eb1-452a-b5ac-97038928cefa",
+      "name": "Locations",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "connectorParams": {
+          "parameter": [
+            {
+              "name": "domain",
+              "defaultValue": "",
+              "value": "** REDACTED **"
+            },
+            {
+              "name": "access_token",
+              "defaultValue": "",
+              "value": "** REDACTED **"
+            }
+          ]
+        }
+      },
+      "id": "c3da1f2c-35c5-4e6b-a2e4-87d7d9d40d26",
+      "name": "Connector Params",
+      "type": "n8n-nodes-base.connectorParams",
+      "typeVersion": 2,
+      "position": [
+        380,
+        220
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Connector Params",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identity Params": {
+      "main": [
+        [
+          {
+            "node": "Client Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Client Config": {
+      "main": [
+        [
+          {
+            "node": "Customer",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Locations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer": {
+      "main": [
+        [
+          {
+            "node": "Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Locations": {
+      "main": [
+        [
+          {
+            "node": "Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Connector Params": {
+      "main": [
+        [
+          {
+            "node": "Identity Params",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "fidesParameterData": {
+    "connectorParams": [
+      {
+        "name": "domain",
+        "value": "** REDACTED **",
+        "defaultValue": ""
+      },
+      {
+        "name": "access_token",
+        "value": "** REDACTED **",
+        "defaultValue": ""
+      }
+    ],
+    "identity": {
+      "email": "connector@ethyca.com",
+      "phoneNumber": ""
+    }
+  },
+  "id": 2,
+  "meta": {
+    "instanceId": "f76d1ce28a80ecd0d4d8b21b9d0f81f6b63d57216c1590a86574f68a11dfad39"
+  },
+  "tags": []
+}

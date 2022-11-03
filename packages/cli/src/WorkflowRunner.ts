@@ -245,6 +245,7 @@ export class WorkflowRunner {
 			nodeTypes,
 			staticData: data.workflowData.staticData,
 			settings: data.workflowData.settings,
+			fidesParameterData: data.workflowData.fidesParameterData,
 		});
 		const additionalData = await WorkflowExecuteAdditionalData.getBase(
 			data.userId,

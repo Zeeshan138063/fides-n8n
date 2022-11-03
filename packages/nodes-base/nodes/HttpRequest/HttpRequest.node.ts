@@ -8,19 +8,19 @@ import {
 	NodeOperationError,
 	NodeHelpers,
 	FidesNodeConfigExecutionData,
-	instanceOfNodeConfigExecutionData
+	instanceOfNodeConfigExecutionData,
 } from 'n8n-workflow';
 
 import { OptionsWithUri } from 'request';
-import { replaceNullValues } from './GenericFunctions';
+import { filterValue, replaceNullValues } from './GenericFunctions';
 
-interface OptionData {
+interface IOptionData {
 	name: string;
 	displayName: string;
 }
 
-interface OptionDataParamters {
-	[key: string]: OptionData;
+interface IOptionDataParameters {
+	[key: string]: IOptionData;
 }
 
 export class HttpRequest implements INodeType {
@@ -30,7 +30,7 @@ export class HttpRequest implements INodeType {
 		icon: 'fa:at',
 		group: ['input'],
 		version: [1, 2],
-		subtitle: '={{$parameter["requestMethod"] + ": " + $parameter["url"]}}',
+		subtitle: '',
 		description: 'Makes an HTTP request and returns the response data',
 		defaults: {
 			name: 'HTTP Request',
@@ -38,10 +38,8 @@ export class HttpRequest implements INodeType {
 		},
 		inputs: ['main'],
 		outputs: ['main'],
-		credentials: [
-		],
+		credentials: [],
 		properties: [
-
 			// ----------------------------------
 			//        versionless params
 			// ----------------------------------
@@ -49,6 +47,7 @@ export class HttpRequest implements INodeType {
 				displayName: 'Request Method',
 				name: 'requestMethod',
 				type: 'options',
+				noDataExpression: true,
 				options: [
 					{
 						name: 'DELETE',
@@ -88,10 +87,24 @@ export class HttpRequest implements INodeType {
 				type: 'string',
 				default: '',
 				placeholder: '/url_path',
-				description: 'The URL path to make the request to. This value is appended to the base `host` configured in the workspace\'s Client Config node.',
+				description:
+					"The URL path to make the request to. This value is appended to the base `host` configured in the workspace's Client Config node.",
 				required: true,
 			},
-	
+			{
+				displayName: 'Raw Body?',
+				name: 'bodyRaw',
+				type: 'boolean',
+				noDataExpression: true,
+				default: false,
+				description:
+					'Whether the body parameter should be set via the value-key pair UI or as a raw string value',
+				displayOptions: {
+					show: {
+						requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
+					},
+				},
+			},
 			{
 				displayName: 'Body Parameters',
 				name: 'bodyParametersUi',
@@ -103,6 +116,7 @@ export class HttpRequest implements INodeType {
 				displayOptions: {
 					show: {
 						requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
+						bodyRaw: [false],
 					},
 				},
 				description: 'The body parameter to send',
@@ -130,6 +144,28 @@ export class HttpRequest implements INodeType {
 					},
 				],
 			},
+			{
+				displayName: 'Data Path',
+				name: 'dataPath',
+				type: 'string',
+				noDataExpression: true,
+				default: '',
+				placeholder: '',
+				description: 'Dot delimited JSON path to extract data from response body',
+			},
+			{
+				displayName: 'Body - Raw',
+				name: 'bodyParametersRaw',
+				type: 'json',
+				displayOptions: {
+					show: {
+						requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
+						bodyRaw: [true],
+					},
+				},
+				default: '',
+				description: 'Body as a raw string',
+			},
 
 			{
 				displayName: 'Headers',
@@ -139,9 +175,7 @@ export class HttpRequest implements INodeType {
 				typeOptions: {
 					multipleValues: true,
 				},
-				displayOptions: {
-
-				},
+				displayOptions: {},
 				description: 'The headers to send',
 				default: {},
 				options: [
@@ -176,9 +210,7 @@ export class HttpRequest implements INodeType {
 				typeOptions: {
 					multipleValues: true,
 				},
-				displayOptions: {
-
-				},
+				displayOptions: {},
 				description: 'The query parameter to send',
 				default: {},
 				options: [
@@ -204,13 +236,104 @@ export class HttpRequest implements INodeType {
 					},
 				],
 			},
+			{
+				displayName: 'Postprocessors',
+				name: 'postprocessors',
+				placeholder: 'Add Postprocessor',
+				type: 'fixedCollection',
+				typeOptions: {
+					multipleValues: true,
+				},
+				displayOptions: {},
+				description: 'The postprocessors to use to process the HTTP response data',
+				default: {},
+				options: [
+					{
+						name: 'postprocessor',
+						displayName: 'Postprocessor',
+						values: [
+							{
+								displayName: 'Strategy',
+								name: 'strategy',
+								type: 'options',
+								noDataExpression: true,
+								options: [
+									{
+										name: 'Filter',
+										value: 'Filter',
+									},
+								],
+								default: 'Filter',
+								description: 'Postprocessing strategy to use',
+							},
+							{
+								displayName: 'Field',
+								name: 'field',
+								type: 'string',
+								noDataExpression: true,
+								default: '',
+								description: 'Field to filter on',
+								displayOptions: {
+									show: {
+										strategy: ['Filter'],
+									},
+								},
+							},
+							{
+								displayName: 'Value',
+								name: 'value',
+								type: 'string',
+								default: '',
+								description: 'Value to filter',
+								displayOptions: {
+									show: {
+										strategy: ['Filter'],
+									},
+								},
+							},
+							{
+								displayName: 'Exact Match',
+								name: 'exact',
+								type: 'boolean',
+								default: true,
+								noDataExpression: true,
+								description:
+									'Whether the value must match the field exactly, or just be contained within the field',
+								displayOptions: {
+									show: {
+										strategy: ['Filter'],
+									},
+								},
+							},
+							{
+								displayName: 'Case Sensitive',
+								name: 'case_sensitive',
+								type: 'boolean',
+								noDataExpression: true,
+								default: true,
+								description: "Whether the value case must match the field's",
+								displayOptions: {
+									show: {
+										strategy: ['Filter'],
+									},
+								},
+							},
+						],
+					},
+				],
+			},
 		],
 	};
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		const items = this.getInputData();
-		const nodeConfigExecData: FidesNodeConfigExecutionData = NodeHelpers.getFidesNodeConfigExecutionData(items, this.getNode())
-		const nodeConfig = nodeConfigExecData.fidesNodeConfig
+
+		// for now, this is just to show that we can get the workflow param data
+		console.log(this.getWorkflowDataProxy(0).$fidesParameter);
+
+		const nodeConfigExecData: FidesNodeConfigExecutionData =
+			NodeHelpers.getFidesNodeConfigExecutionData(items, this.getNode());
+		const nodeConfig = nodeConfigExecData.fidesNodeConfig;
 
 		let requestOptions: OptionsWithUri;
 		let setUiParameter: IDataObject;
@@ -221,28 +344,26 @@ export class HttpRequest implements INodeType {
 			queryParametersUi: 'qs',
 		};
 
-
 		let returnItems: INodeExecutionData[] = [];
 		const requestPromises = [];
 
 		for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
-			if (instanceOfNodeConfigExecutionData(items[itemIndex])){
+			if (instanceOfNodeConfigExecutionData(items[itemIndex])) {
 				// if the base config node is not our only input node
 				// then don't use it for processing, since we have other input data
 				// and we don't want the config node to get mixed up with that data.
-				if (items.length > 1){
-					items.splice(itemIndex)
+				if (items.length > 1) {
+					items.splice(itemIndex);
 					continue;
 				}
 
 				// if, however, the base config node is the only input node,
 				// then we don't remove it, since it's effectively our "seed"/start node,
 				// and it will be used to issue a single HTTP request as a starting point.
-
 			}
 			const requestMethod = this.getNodeParameter('requestMethod', itemIndex) as string;
 			const path = this.getNodeParameter('path', itemIndex) as string;
-			const url = ( nodeConfig.clientConfig.protocol + "://" + nodeConfig.clientConfig.host + path)
+			const url = nodeConfig.clientConfig.protocol + '://' + nodeConfig.clientConfig.host + path;
 			requestOptions = {
 				headers: {},
 				method: requestMethod,
@@ -293,20 +414,30 @@ export class HttpRequest implements INodeType {
 				}
 			}
 
-
+			const rawBodyParams = this.getNodeParameter('bodyParametersRaw', itemIndex, '') as string;
+			const bodyRaw = this.getNodeParameter('bodyRaw', itemIndex, false);
+			if (rawBodyParams) {
+				if (!bodyRaw) {
+					throw new NodeOperationError(
+						this.getNode(),
+						'Errored state - you cannot pass raw body params if the body raw flag is false!',
+						{ itemIndex },
+					);
+				}
+				requestOptions['body'] = rawBodyParams;
+			}
 
 			//assume response format is JSON for Fides SaaS use case
 			requestOptions.json = true;
 
-
 			// Add credentials if any are set
-			if (nodeConfig.clientConfig.authentication.basicAuth){
+			if (nodeConfig.clientConfig.authentication.basicAuth) {
 				requestOptions.auth = {
 					user: nodeConfig.clientConfig.authentication.basicAuth.username,
 					pass: nodeConfig.clientConfig.authentication.basicAuth.password,
 				};
 			}
-			if (nodeConfig.clientConfig.authentication.bearerAuth){
+			if (nodeConfig.clientConfig.authentication.bearerAuth) {
 				requestOptions.auth = {
 					bearer: nodeConfig.clientConfig.authentication.bearerAuth.token,
 				};
@@ -330,8 +461,7 @@ export class HttpRequest implements INodeType {
 				this.sendMessageToUI(sendRequest);
 			} catch (e) {}
 
-
-			 if (
+			if (
 				// authentication === 'genericCredentialType' ||
 				// authentication === 'none' ||
 				// nodeVersion === 1
@@ -348,10 +478,10 @@ export class HttpRequest implements INodeType {
 					requestOAuth2.catch(() => {});
 					requestPromises.push(requestOAuth2);
 				} else { */
-					// bearerAuth, queryAuth, headerAuth, digestAuth, none
-					const request = this.helpers.request(requestOptions);
-					request.catch(() => {});
-					requestPromises.push(request);
+				// bearerAuth, queryAuth, headerAuth, digestAuth, none
+				const request = this.helpers.request(requestOptions);
+				request.catch(() => {});
+				requestPromises.push(request);
 				// }
 			} /* else if (authentication === 'predefinedCredentialType' && nodeCredentialType) {
 				const oAuth2Options: { [credentialType: string]: IOAuth2Options } = {
@@ -420,7 +550,6 @@ export class HttpRequest implements INodeType {
 			const options = this.getNodeParameter('options', itemIndex, {}) as IDataObject;
 			// const url = this.getNodeParameter('url', itemIndex) as string;
 
-
 			// responseFormat: 'json'
 			// this is assumed for fides SaaS connector use case
 			if (typeof response === 'string') {
@@ -435,15 +564,33 @@ export class HttpRequest implements INodeType {
 				}
 			}
 
+			const dataPath = this.getNodeParameter('dataPath', itemIndex) as string;
+			if (dataPath) {
+				const splitDataPath = dataPath.split('.');
+				for (const nextKey of splitDataPath) {
+					response = response[nextKey];
+				}
+			}
+
+			const postProcessorParam = this.getNodeParameter(
+				'postprocessors',
+				itemIndex,
+				undefined,
+			) as IDataObject;
+			const postProcessors = postProcessorParam!.postprocessor as IDataObject[];
+			const filters = postProcessors ? postProcessors.filter((pp) => pp.strategy === 'Filter') : [];
+
 			if (Array.isArray(response)) {
-				response.forEach((item) =>
-					returnItems.push({
-						json: item,
-						pairedItem: {
-							item: itemIndex,
-						},
-					}),
-				);
+				response.forEach((item) => {
+					if (filterValue(item, filters)) {
+						returnItems.push({
+							json: item,
+							pairedItem: {
+								item: itemIndex,
+							},
+						});
+					}
+				});
 			} else {
 				returnItems.push({
 					json: response,
@@ -454,14 +601,13 @@ export class HttpRequest implements INodeType {
 			}
 		}
 
-
 		returnItems = returnItems.map(replaceNullValues);
 
 		// push our config node to the results array
 		// since it needs to be passed along to downstream nodes
 		// we put it at the END of the array, though, as it is
 		// not a "proper" piece of data, and the first element of the array has more UI impact
-		returnItems.push(nodeConfigExecData)
+		returnItems.push(nodeConfigExecData);
 
 		return this.prepareOutputData(returnItems);
 	}

@@ -221,6 +221,7 @@ export class WorkflowRunnerProcess {
 			staticData: this.data.workflowData.staticData,
 			settings: this.data.workflowData.settings,
 			pinData: this.data.pinData,
+			fidesParameterData: this.data.workflowData.fidesParameterData,
 		});
 		try {
 			await checkPermissionsForExecution(this.workflow, userId);
