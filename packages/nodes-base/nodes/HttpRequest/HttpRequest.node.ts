@@ -9,6 +9,7 @@ import {
 	NodeHelpers,
 	FidesNodeConfigExecutionData,
 	instanceOfNodeConfigExecutionData,
+	INodeProperties
 } from 'n8n-workflow';
 
 import { OptionsWithUri } from 'request';
@@ -22,6 +23,579 @@ interface IOptionData {
 interface IOptionDataParameters {
 	[key: string]: IOptionData;
 }
+
+let props: INodeProperties[] = [
+
+	// ----------------------------------
+	//        versionless params
+	// ----------------------------------
+	{
+		displayName: 'Request Method',
+		name: 'requestMethod',
+		type: 'options',
+		noDataExpression: true,
+		options: [
+			{
+				name: 'DELETE',
+				value: 'DELETE',
+			},
+			{
+				name: 'GET',
+				value: 'GET',
+			},
+			{
+				name: 'HEAD',
+				value: 'HEAD',
+			},
+			{
+				name: 'OPTIONS',
+				value: 'OPTIONS',
+			},
+			{
+				name: 'PATCH',
+				value: 'PATCH',
+			},
+			{
+				name: 'POST',
+				value: 'POST',
+			},
+			{
+				name: 'PUT',
+				value: 'PUT',
+			},
+		],
+		default: 'GET',
+		description: 'The request method to use',
+	},
+	{
+		displayName: 'Path',
+		name: 'path',
+		type: 'string',
+		default: '',
+		placeholder: '/url_path',
+		description: 'The URL path to make the request to. This value is appended to the base `host` configured in the workspace\'s Client Config node.',
+		required: true,
+	},
+	{
+		displayName: 'Raw Body?',
+		name: 'bodyRaw',
+		type: 'boolean',
+		noDataExpression: true,
+		default: false,
+		description:
+			'Whether the body parameter should be set via the value-key pair UI or as a raw string value',
+		displayOptions: {
+			show: {
+				requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
+			}
+		}
+	},
+	{
+		displayName: 'Body Parameters',
+		name: 'bodyParametersUi',
+		placeholder: 'Add Parameter',
+		type: 'fixedCollection',
+		typeOptions: {
+			multipleValues: true,
+		},
+		displayOptions: {
+			show: {
+				requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
+				bodyRaw: [false],
+			},
+		},
+		description: 'The body parameter to send',
+		default: {},
+		options: [
+			{
+				name: 'parameter',
+				displayName: 'Parameter',
+				values: [
+					{
+						displayName: 'Name',
+						name: 'name',
+						type: 'string',
+						default: '',
+						description: 'Name of the parameter',
+					},
+					{
+						displayName: 'Value',
+						name: 'value',
+						type: 'string',
+						default: '',
+						description: 'Value of the parameter',
+					},
+				],
+			},
+		],
+	},
+	{
+		displayName: 'Data Path',
+		name: 'dataPath',
+		type: 'string',
+		noDataExpression: true,
+		default: '',
+		placeholder: '',
+		description: 'Dot delimited JSON path to extract data from response body',
+	},
+	{
+		displayName: 'Body - Raw',
+		name: 'bodyParametersRaw',
+		type: 'json',
+		displayOptions: {
+			show: {
+				requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
+				bodyRaw: [true]
+			},
+		},
+		default: '',
+		description: 'Body as a raw string',
+	},
+
+	{
+		displayName: 'Headers',
+		name: 'headerParametersUi',
+		placeholder: 'Add Header',
+		type: 'fixedCollection',
+		typeOptions: {
+			multipleValues: true,
+		},
+		displayOptions: {
+
+		},
+		description: 'The headers to send',
+		default: {},
+		options: [
+			{
+				name: 'parameter',
+				displayName: 'Header',
+				values: [
+					{
+						displayName: 'Name',
+						name: 'name',
+						type: 'string',
+						default: '',
+						description: 'Name of the header',
+					},
+					{
+						displayName: 'Value',
+						name: 'value',
+						type: 'string',
+						default: '',
+						description: 'Value to set for the header',
+					},
+				],
+			},
+		],
+	},
+
+	{
+		displayName: 'Query Parameters',
+		name: 'queryParametersUi',
+		placeholder: 'Add Parameter',
+		type: 'fixedCollection',
+		typeOptions: {
+			multipleValues: true,
+		},
+		displayOptions: {
+
+		},
+		description: 'The query parameter to send',
+		default: {},
+		options: [
+			{
+				name: 'parameter',
+				displayName: 'Parameter',
+				values: [
+					{
+						displayName: 'Name',
+						name: 'name',
+						type: 'string',
+						default: '',
+						description: 'Name of the parameter',
+					},
+					{
+						displayName: 'Value',
+						name: 'value',
+						type: 'string',
+						default: '',
+						description: 'Value of the parameter',
+					},
+				],
+			},
+		],
+	},
+	{
+		displayName: 'Postprocessors',
+		name: 'postprocessors',
+		placeholder: 'Add Postprocessor',
+		type: 'fixedCollection',
+		typeOptions: {
+			multipleValues: true,
+		},
+		displayOptions: {
+
+		},
+		description: 'The postprocessors to use to process the HTTP response data',
+		default: {},
+		options: [
+			{
+				name: 'postprocessor',
+				displayName: 'Postprocessor',
+				values: [
+					{
+						displayName: 'Strategy',
+						name: 'strategy',
+						type: 'options',
+						noDataExpression: true,
+						options: [
+							{
+								name: 'Filter',
+								value: 'Filter',
+							},
+						],
+						default: 'Filter',
+						description: 'Postprocessing strategy to use',
+					},
+					{
+						displayName: 'Field',
+						name: 'field',
+						type: 'string',
+						noDataExpression: true,
+						default: '',
+						description: 'Field to filter on',
+						displayOptions: {
+							show: {
+								strategy: ['Filter'],
+							}
+						}
+					},
+					{
+						displayName: 'Value',
+						name: 'value',
+						type: 'string',
+						default: '',
+						description: 'Value to filter',
+						displayOptions: {
+							show: {
+								strategy: ['Filter'],
+							}
+						}
+					},
+					{
+						displayName: 'Exact Match',
+						name: 'exact',
+						type: 'boolean',
+						default: true,
+						noDataExpression: true,
+						description: 'Whether the value must match the field exactly, or just be contained within the field',
+						displayOptions: {
+							show: {
+								strategy: ['Filter'],
+							}
+						}
+					},
+					{
+						displayName: 'Case Sensitive',
+						name: 'case_sensitive',
+						type: 'boolean',
+						noDataExpression: true,
+						default: true,
+						description: 'Whether the value case must match the field\'s',
+						displayOptions: {
+							show: {
+								strategy: ['Filter'],
+							}
+						}
+					},
+				],
+			},
+		],
+	},
+	{
+		displayName: 'Request Method',
+		name: 'update_requestMethod',
+		type: 'options',
+		noDataExpression: true,
+		options: [
+			{
+				name: 'DELETE',
+				value: 'DELETE',
+			},
+			{
+				name: 'GET',
+				value: 'GET',
+			},
+			{
+				name: 'HEAD',
+				value: 'HEAD',
+			},
+			{
+				name: 'OPTIONS',
+				value: 'OPTIONS',
+			},
+			{
+				name: 'PATCH',
+				value: 'PATCH',
+			},
+			{
+				name: 'POST',
+				value: 'POST',
+			},
+			{
+				name: 'PUT',
+				value: 'PUT',
+			},
+		],
+		default: 'GET',
+		description: 'The request method to use',
+	},
+	{
+		displayName: 'Path',
+		name: 'update_path',
+		type: 'string',
+		default: '',
+		placeholder: '/url_path',
+		description: 'The URL path to make the request to. This value is appended to the base `host` configured in the workspace\'s Client Config node.',
+		required: true,
+	},
+	{
+		displayName: 'Raw Body?',
+		name: 'update_bodyRaw',
+		type: 'boolean',
+		noDataExpression: true,
+		default: false,
+		description:
+			'Whether the body parameter should be set via the value-key pair UI or as a raw string value',
+		displayOptions: {
+			show: {
+				requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
+			}
+		}
+	},
+	{
+		displayName: 'Body Parameters',
+		name: 'update_bodyParametersUi',
+		placeholder: 'Add Parameter',
+		type: 'fixedCollection',
+		typeOptions: {
+			multipleValues: true,
+		},
+		displayOptions: {
+			show: {
+				requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
+				bodyRaw: [false],
+			},
+		},
+		description: 'The body parameter to send',
+		default: {},
+		options: [
+			{
+				name: 'parameter',
+				displayName: 'Parameter',
+				values: [
+					{
+						displayName: 'Name',
+						name: 'name',
+						type: 'string',
+						default: '',
+						description: 'Name of the parameter',
+					},
+					{
+						displayName: 'Value',
+						name: 'value',
+						type: 'string',
+						default: '',
+						description: 'Value of the parameter',
+					},
+				],
+			},
+		],
+	},
+	{
+		displayName: 'Data Path',
+		name: 'update_dataPath',
+		type: 'string',
+		noDataExpression: true,
+		default: '',
+		placeholder: '',
+		description: 'Dot delimited JSON path to extract data from response body',
+	},
+	{
+		displayName: 'Body - Raw',
+		name: 'update_bodyParametersRaw',
+		type: 'json',
+		displayOptions: {
+			show: {
+				requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
+				bodyRaw: [true]
+			},
+		},
+		default: '',
+		description: 'Body as a raw string',
+	},
+
+	{
+		displayName: 'Headers',
+		name: 'update_headerParametersUi',
+		placeholder: 'Add Header',
+		type: 'fixedCollection',
+		typeOptions: {
+			multipleValues: true,
+		},
+		displayOptions: {
+
+		},
+		description: 'The headers to send',
+		default: {},
+		options: [
+			{
+				name: 'parameter',
+				displayName: 'Header',
+				values: [
+					{
+						displayName: 'Name',
+						name: 'name',
+						type: 'string',
+						default: '',
+						description: 'Name of the header',
+					},
+					{
+						displayName: 'Value',
+						name: 'value',
+						type: 'string',
+						default: '',
+						description: 'Value to set for the header',
+					},
+				],
+			},
+		],
+	},
+
+	{
+		displayName: 'Query Parameters',
+		name: 'update_queryParametersUi',
+		placeholder: 'Add Parameter',
+		type: 'fixedCollection',
+		typeOptions: {
+			multipleValues: true,
+		},
+		displayOptions: {
+
+		},
+		description: 'The query parameter to send',
+		default: {},
+		options: [
+			{
+				name: 'parameter',
+				displayName: 'Parameter',
+				values: [
+					{
+						displayName: 'Name',
+						name: 'name',
+						type: 'string',
+						default: '',
+						description: 'Name of the parameter',
+					},
+					{
+						displayName: 'Value',
+						name: 'value',
+						type: 'string',
+						default: '',
+						description: 'Value of the parameter',
+					},
+				],
+			},
+		],
+	},
+	{
+		displayName: 'Postprocessors',
+		name: 'update_postprocessors',
+		placeholder: 'Add Postprocessor',
+		type: 'fixedCollection',
+		typeOptions: {
+			multipleValues: true,
+		},
+		displayOptions: {
+
+		},
+		description: 'The postprocessors to use to process the HTTP response data',
+		default: {},
+		options: [
+			{
+				name: 'postprocessor',
+				displayName: 'Postprocessor',
+				values: [
+					{
+						displayName: 'Strategy',
+						name: 'strategy',
+						type: 'options',
+						noDataExpression: true,
+						options: [
+							{
+								name: 'Filter',
+								value: 'Filter',
+							},
+						],
+						default: 'Filter',
+						description: 'Postprocessing strategy to use',
+					},
+					{
+						displayName: 'Field',
+						name: 'field',
+						type: 'string',
+						noDataExpression: true,
+						default: '',
+						description: 'Field to filter on',
+						displayOptions: {
+							show: {
+								strategy: ['Filter'],
+							}
+						}
+					},
+					{
+						displayName: 'Value',
+						name: 'value',
+						type: 'string',
+						default: '',
+						description: 'Value to filter',
+						displayOptions: {
+							show: {
+								strategy: ['Filter'],
+							}
+						}
+					},
+					{
+						displayName: 'Exact Match',
+						name: 'exact',
+						type: 'boolean',
+						default: true,
+						noDataExpression: true,
+						description: 'Whether the value must match the field exactly, or just be contained within the field',
+						displayOptions: {
+							show: {
+								strategy: ['Filter'],
+							}
+						}
+					},
+					{
+						displayName: 'Case Sensitive',
+						name: 'case_sensitive',
+						type: 'boolean',
+						noDataExpression: true,
+						default: true,
+						description: 'Whether the value case must match the field\'s',
+						displayOptions: {
+							show: {
+								strategy: ['Filter'],
+							}
+						}
+					},
+				],
+			},
+		],
+	},
+]
 
 export class HttpRequest implements INodeType {
 	description: INodeTypeDescription = {
@@ -39,290 +613,7 @@ export class HttpRequest implements INodeType {
 		inputs: ['main'],
 		outputs: ['main'],
 		credentials: [],
-		properties: [
-			// ----------------------------------
-			//        versionless params
-			// ----------------------------------
-			{
-				displayName: 'Request Method',
-				name: 'requestMethod',
-				type: 'options',
-				noDataExpression: true,
-				options: [
-					{
-						name: 'DELETE',
-						value: 'DELETE',
-					},
-					{
-						name: 'GET',
-						value: 'GET',
-					},
-					{
-						name: 'HEAD',
-						value: 'HEAD',
-					},
-					{
-						name: 'OPTIONS',
-						value: 'OPTIONS',
-					},
-					{
-						name: 'PATCH',
-						value: 'PATCH',
-					},
-					{
-						name: 'POST',
-						value: 'POST',
-					},
-					{
-						name: 'PUT',
-						value: 'PUT',
-					},
-				],
-				default: 'GET',
-				description: 'The request method to use',
-			},
-			{
-				displayName: 'Path',
-				name: 'path',
-				type: 'string',
-				default: '',
-				placeholder: '/url_path',
-				description:
-					"The URL path to make the request to. This value is appended to the base `host` configured in the workspace's Client Config node.",
-				required: true,
-			},
-			{
-				displayName: 'Raw Body?',
-				name: 'bodyRaw',
-				type: 'boolean',
-				noDataExpression: true,
-				default: false,
-				description:
-					'Whether the body parameter should be set via the value-key pair UI or as a raw string value',
-				displayOptions: {
-					show: {
-						requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
-					},
-				},
-			},
-			{
-				displayName: 'Body Parameters',
-				name: 'bodyParametersUi',
-				placeholder: 'Add Parameter',
-				type: 'fixedCollection',
-				typeOptions: {
-					multipleValues: true,
-				},
-				displayOptions: {
-					show: {
-						requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
-						bodyRaw: [false],
-					},
-				},
-				description: 'The body parameter to send',
-				default: {},
-				options: [
-					{
-						name: 'parameter',
-						displayName: 'Parameter',
-						values: [
-							{
-								displayName: 'Name',
-								name: 'name',
-								type: 'string',
-								default: '',
-								description: 'Name of the parameter',
-							},
-							{
-								displayName: 'Value',
-								name: 'value',
-								type: 'string',
-								default: '',
-								description: 'Value of the parameter',
-							},
-						],
-					},
-				],
-			},
-			{
-				displayName: 'Data Path',
-				name: 'dataPath',
-				type: 'string',
-				noDataExpression: true,
-				default: '',
-				placeholder: '',
-				description: 'Dot delimited JSON path to extract data from response body',
-			},
-			{
-				displayName: 'Body - Raw',
-				name: 'bodyParametersRaw',
-				type: 'json',
-				displayOptions: {
-					show: {
-						requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
-						bodyRaw: [true],
-					},
-				},
-				default: '',
-				description: 'Body as a raw string',
-			},
-
-			{
-				displayName: 'Headers',
-				name: 'headerParametersUi',
-				placeholder: 'Add Header',
-				type: 'fixedCollection',
-				typeOptions: {
-					multipleValues: true,
-				},
-				displayOptions: {},
-				description: 'The headers to send',
-				default: {},
-				options: [
-					{
-						name: 'parameter',
-						displayName: 'Header',
-						values: [
-							{
-								displayName: 'Name',
-								name: 'name',
-								type: 'string',
-								default: '',
-								description: 'Name of the header',
-							},
-							{
-								displayName: 'Value',
-								name: 'value',
-								type: 'string',
-								default: '',
-								description: 'Value to set for the header',
-							},
-						],
-					},
-				],
-			},
-
-			{
-				displayName: 'Query Parameters',
-				name: 'queryParametersUi',
-				placeholder: 'Add Parameter',
-				type: 'fixedCollection',
-				typeOptions: {
-					multipleValues: true,
-				},
-				displayOptions: {},
-				description: 'The query parameter to send',
-				default: {},
-				options: [
-					{
-						name: 'parameter',
-						displayName: 'Parameter',
-						values: [
-							{
-								displayName: 'Name',
-								name: 'name',
-								type: 'string',
-								default: '',
-								description: 'Name of the parameter',
-							},
-							{
-								displayName: 'Value',
-								name: 'value',
-								type: 'string',
-								default: '',
-								description: 'Value of the parameter',
-							},
-						],
-					},
-				],
-			},
-			{
-				displayName: 'Postprocessors',
-				name: 'postprocessors',
-				placeholder: 'Add Postprocessor',
-				type: 'fixedCollection',
-				typeOptions: {
-					multipleValues: true,
-				},
-				displayOptions: {},
-				description: 'The postprocessors to use to process the HTTP response data',
-				default: {},
-				options: [
-					{
-						name: 'postprocessor',
-						displayName: 'Postprocessor',
-						values: [
-							{
-								displayName: 'Strategy',
-								name: 'strategy',
-								type: 'options',
-								noDataExpression: true,
-								options: [
-									{
-										name: 'Filter',
-										value: 'Filter',
-									},
-								],
-								default: 'Filter',
-								description: 'Postprocessing strategy to use',
-							},
-							{
-								displayName: 'Field',
-								name: 'field',
-								type: 'string',
-								noDataExpression: true,
-								default: '',
-								description: 'Field to filter on',
-								displayOptions: {
-									show: {
-										strategy: ['Filter'],
-									},
-								},
-							},
-							{
-								displayName: 'Value',
-								name: 'value',
-								type: 'string',
-								default: '',
-								description: 'Value to filter',
-								displayOptions: {
-									show: {
-										strategy: ['Filter'],
-									},
-								},
-							},
-							{
-								displayName: 'Exact Match',
-								name: 'exact',
-								type: 'boolean',
-								default: true,
-								noDataExpression: true,
-								description:
-									'Whether the value must match the field exactly, or just be contained within the field',
-								displayOptions: {
-									show: {
-										strategy: ['Filter'],
-									},
-								},
-							},
-							{
-								displayName: 'Case Sensitive',
-								name: 'case_sensitive',
-								type: 'boolean',
-								noDataExpression: true,
-								default: true,
-								description: "Whether the value case must match the field's",
-								displayOptions: {
-									show: {
-										strategy: ['Filter'],
-									},
-								},
-							},
-						],
-					},
-				],
-			},
-		],
+		properties: props,
 	};
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {

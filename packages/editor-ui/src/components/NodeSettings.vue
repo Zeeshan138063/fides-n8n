@@ -88,6 +88,42 @@
 				</div>
 
 			</div>
+			<div v-show="openPanel === 'fidesUpdateParams'">
+				<node-webhooks
+					:node="node"
+					:nodeType="nodeType"
+				/>
+				<node-webhooks
+					:node="node"
+					:nodeType="nodeType"
+				/>
+				<parameter-input-list
+					:parameters="parametersFidesUpdate"
+					:hideDelete="true"
+					:nodeValues="nodeValues" path="parameters" @valueChanged="valueChanged"
+					@activate="onWorkflowActivate"
+				>
+					<node-credentials
+						:node="node"
+						@credentialSelected="credentialSelected"
+					/>
+				</parameter-input-list>
+				<div v-if="parametersNoneSetting.length === 0" class="no-parameters">
+					<n8n-text>
+						{{ $locale.baseText('nodeSettings.thisNodeDoesNotHaveAnyParameters') }}
+					</n8n-text>
+				</div>
+
+				<div v-if="isCustomApiCallSelected(nodeValues)" class="parameter-item parameter-notice">
+					<n8n-notice
+						:content="$locale.baseText(
+							'nodeSettings.useTheHttpRequestNode',
+							{ interpolate: { nodeTypeDisplayName: nodeType.displayName } }
+						)"
+					/>
+				</div>
+
+			</div>
 			<div v-show="openPanel === 'settings'">
 				<parameter-input-list :parameters="parametersSetting" :nodeValues="nodeValues" path="parameters" @valueChanged="valueChanged" />
 				<parameter-input-list :parameters="nodeSettings" :hideDelete="true" :nodeValues="nodeValues" path="" @valueChanged="valueChanged" />
@@ -193,8 +229,14 @@ export default mixins(
 			},
 			parametersNoneSetting (): INodeProperties[] {
 				return this.parameters.filter((item) => {
-					return !item.isNodeSetting;
+					return !item.isNodeSetting && !item.name.includes("update_");
 				});
+			},
+			parametersFidesUpdate (): INodeProperties[] {
+				return this.parameters.filter((item) => {
+					return !item.isNodeSetting && item.name.includes("update_")
+				});
+				
 			},
 			parameters (): INodeProperties[] {
 				if (this.nodeType === null) {
@@ -203,6 +245,7 @@ export default mixins(
 
 				return this.nodeType.properties;
 			},
+
 			outputPanelEditMode(): { enabled: boolean; value: string; } {
 				return this.$store.getters['ui/outputPanelEditMode'];
 			},
@@ -615,6 +658,9 @@ export default mixins(
 			if (this.eventBus) {
 				(this.eventBus as Vue).$on('openSettings', () => {
 					this.openPanel = 'settings';
+				});
+				(this.eventBus as Vue).$on('fidesUpdateParams', () => {
+					this.openPanel = 'fidesUpdateParams';
 				});
 			}
 		},

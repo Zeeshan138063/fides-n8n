@@ -69,6 +69,10 @@ export default mixins(
 					value: 'params',
 				},
 			];
+			options.push({
+					label: 'Update Params',
+					value: 'fidesUpdateParams',
+				});
 			if (this.documentationUrl) {
 				options.push({
 					label: this.$locale.baseText('nodeSettings.docs'),
@@ -119,7 +123,7 @@ export default mixins(
 				this.$telemetry.track('User viewed node settings', { node_type: (this.nodeType as INodeTypeDescription).name, workflow_id: this.$store.getters.workflowId });
 			}
 
-			if (tab === 'settings' || tab === 'params') {
+			if (tab === 'settings' || tab === 'params' || tab === 'fidesUpdateParams') {
 				this.$emit('input', tab);
 			}
 		},
