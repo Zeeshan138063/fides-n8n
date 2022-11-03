@@ -9,7 +9,7 @@
 
 <script lang="ts">
 import { externalHooks } from '@/components/mixins/externalHooks';
-import { COMMUNITY_NODES_INSTALLATION_DOCS_URL, NPM_PACKAGE_DOCS_BASE_URL } from '@/constants';
+import { COMMUNITY_NODES_INSTALLATION_DOCS_URL, HTTP_REQUEST_NODE_TYPE, NPM_PACKAGE_DOCS_BASE_URL } from '@/constants';
 import { INodeUi, ITab } from '@/Interface';
 import { INodeTypeDescription } from 'n8n-workflow';
 
@@ -63,16 +63,36 @@ export default mixins(
 			return nodeType.name.split('.')[0];
 		},
 		options (): ITab[] {
-			const options: ITab[] = [
+			let options: ITab[] = []
+			const nodeType = this.nodeType as INodeTypeDescription;
+
+			// custom logic to display Read, Update, and Delete tabs in the HTTP request node
+			// TODO: make this more generic
+			if (nodeType.name == HTTP_REQUEST_NODE_TYPE) {
+				options = [{
+					label: 'Read',
+					value: 'params',
+				},{
+					label: 'Update',
+					value: 'fidesUpdateParams',
+				},
+				{
+					label: 'Delete',
+					value: 'fidesDeleteParams',
+				},
+				{
+					label: this.$locale.baseText('nodeSettings.docs'),
+					value: 'docs',
+					href: this.documentationUrl,
+				}];
+				return options
+			}
+			options = [
 				{
 					label: this.$locale.baseText('nodeSettings.parameters'),
 					value: 'params',
 				},
 			];
-			options.push({
-					label: 'Update Params',
-					value: 'fidesUpdateParams',
-				});
 			if (this.documentationUrl) {
 				options.push({
 					label: this.$locale.baseText('nodeSettings.docs'),
@@ -123,7 +143,7 @@ export default mixins(
 				this.$telemetry.track('User viewed node settings', { node_type: (this.nodeType as INodeTypeDescription).name, workflow_id: this.$store.getters.workflowId });
 			}
 
-			if (tab === 'settings' || tab === 'params' || tab === 'fidesUpdateParams') {
+			if (tab === 'settings' || tab === 'params' || tab === 'fidesUpdateParams' || tab === 'fidesDeleteParams') {
 				this.$emit('input', tab);
 			}
 		},

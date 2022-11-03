@@ -1,8 +1,10 @@
 import { IExecuteFunctions } from 'n8n-core';
-import { INodeExecutionData, INodeType, INodeTypeDescription } from 'n8n-workflow';
+import { INodeExecutionData, INodeParameters, INodeType, INodeTypeDescription } from 'n8n-workflow';
 
 export class ConnectorParams implements INodeType {
 	description: INodeTypeDescription = {
+		documentationUrl:
+			'https://ethyca.github.io/fides/2.0.0/saas_connectors/saas_config/#connector-params',
 		displayName: 'Connector Params',
 		name: 'connectorParams',
 		icon: 'file:ConnectorParams.svg',

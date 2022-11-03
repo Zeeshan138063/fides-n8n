@@ -9,7 +9,7 @@ import {
 	NodeHelpers,
 	FidesNodeConfigExecutionData,
 	instanceOfNodeConfigExecutionData,
-	INodeProperties
+	INodeProperties,
 } from 'n8n-workflow';
 
 import { OptionsWithUri } from 'request';
@@ -25,10 +25,10 @@ interface IOptionDataParameters {
 }
 
 let props: INodeProperties[] = [
-
 	// ----------------------------------
 	//        versionless params
 	// ----------------------------------
+	// read params
 	{
 		displayName: 'Request Method',
 		name: 'requestMethod',
@@ -73,7 +73,8 @@ let props: INodeProperties[] = [
 		type: 'string',
 		default: '',
 		placeholder: '/url_path',
-		description: 'The URL path to make the request to. This value is appended to the base `host` configured in the workspace\'s Client Config node.',
+		description:
+			"The URL path to make the request to. This value is appended to the base `host` configured in the workspace's Client Config node.",
 		required: true,
 	},
 	{
@@ -87,8 +88,8 @@ let props: INodeProperties[] = [
 		displayOptions: {
 			show: {
 				requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
-			}
-		}
+			},
+		},
 	},
 	{
 		displayName: 'Body Parameters',
@@ -145,13 +146,12 @@ let props: INodeProperties[] = [
 		displayOptions: {
 			show: {
 				requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
-				bodyRaw: [true]
+				bodyRaw: [true],
 			},
 		},
 		default: '',
 		description: 'Body as a raw string',
 	},
-
 	{
 		displayName: 'Headers',
 		name: 'headerParametersUi',
@@ -160,9 +160,7 @@ let props: INodeProperties[] = [
 		typeOptions: {
 			multipleValues: true,
 		},
-		displayOptions: {
-
-		},
+		displayOptions: {},
 		description: 'The headers to send',
 		default: {},
 		options: [
@@ -188,7 +186,6 @@ let props: INodeProperties[] = [
 			},
 		],
 	},
-
 	{
 		displayName: 'Query Parameters',
 		name: 'queryParametersUi',
@@ -197,9 +194,7 @@ let props: INodeProperties[] = [
 		typeOptions: {
 			multipleValues: true,
 		},
-		displayOptions: {
-
-		},
+		displayOptions: {},
 		description: 'The query parameter to send',
 		default: {},
 		options: [
@@ -233,9 +228,7 @@ let props: INodeProperties[] = [
 		typeOptions: {
 			multipleValues: true,
 		},
-		displayOptions: {
-
-		},
+		displayOptions: {},
 		description: 'The postprocessors to use to process the HTTP response data',
 		default: {},
 		options: [
@@ -267,8 +260,8 @@ let props: INodeProperties[] = [
 						displayOptions: {
 							show: {
 								strategy: ['Filter'],
-							}
-						}
+							},
+						},
 					},
 					{
 						displayName: 'Value',
@@ -279,8 +272,8 @@ let props: INodeProperties[] = [
 						displayOptions: {
 							show: {
 								strategy: ['Filter'],
-							}
-						}
+							},
+						},
 					},
 					{
 						displayName: 'Exact Match',
@@ -288,12 +281,13 @@ let props: INodeProperties[] = [
 						type: 'boolean',
 						default: true,
 						noDataExpression: true,
-						description: 'Whether the value must match the field exactly, or just be contained within the field',
+						description:
+							'Whether the value must match the field exactly, or just be contained within the field',
 						displayOptions: {
 							show: {
 								strategy: ['Filter'],
-							}
-						}
+							},
+						},
 					},
 					{
 						displayName: 'Case Sensitive',
@@ -301,17 +295,18 @@ let props: INodeProperties[] = [
 						type: 'boolean',
 						noDataExpression: true,
 						default: true,
-						description: 'Whether the value case must match the field\'s',
+						description: "Whether the value case must match the field's",
 						displayOptions: {
 							show: {
 								strategy: ['Filter'],
-							}
-						}
+							},
+						},
 					},
 				],
 			},
 		],
 	},
+	// Update params
 	{
 		displayName: 'Request Method',
 		name: 'update_requestMethod',
@@ -356,8 +351,8 @@ let props: INodeProperties[] = [
 		type: 'string',
 		default: '',
 		placeholder: '/url_path',
-		description: 'The URL path to make the request to. This value is appended to the base `host` configured in the workspace\'s Client Config node.',
-		required: true,
+		description:
+			"The URL path to make the request to. This value is appended to the base `host` configured in the workspace's Client Config node.",
 	},
 	{
 		displayName: 'Raw Body?',
@@ -370,8 +365,8 @@ let props: INodeProperties[] = [
 		displayOptions: {
 			show: {
 				requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
-			}
-		}
+			},
+		},
 	},
 	{
 		displayName: 'Body Parameters',
@@ -428,7 +423,7 @@ let props: INodeProperties[] = [
 		displayOptions: {
 			show: {
 				requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
-				bodyRaw: [true]
+				bodyRaw: [true],
 			},
 		},
 		default: '',
@@ -443,9 +438,7 @@ let props: INodeProperties[] = [
 		typeOptions: {
 			multipleValues: true,
 		},
-		displayOptions: {
-
-		},
+		displayOptions: {},
 		description: 'The headers to send',
 		default: {},
 		options: [
@@ -480,9 +473,7 @@ let props: INodeProperties[] = [
 		typeOptions: {
 			multipleValues: true,
 		},
-		displayOptions: {
-
-		},
+		displayOptions: {},
 		description: 'The query parameter to send',
 		default: {},
 		options: [
@@ -516,9 +507,7 @@ let props: INodeProperties[] = [
 		typeOptions: {
 			multipleValues: true,
 		},
-		displayOptions: {
-
-		},
+		displayOptions: {},
 		description: 'The postprocessors to use to process the HTTP response data',
 		default: {},
 		options: [
@@ -550,8 +539,8 @@ let props: INodeProperties[] = [
 						displayOptions: {
 							show: {
 								strategy: ['Filter'],
-							}
-						}
+							},
+						},
 					},
 					{
 						displayName: 'Value',
@@ -562,8 +551,8 @@ let props: INodeProperties[] = [
 						displayOptions: {
 							show: {
 								strategy: ['Filter'],
-							}
-						}
+							},
+						},
 					},
 					{
 						displayName: 'Exact Match',
@@ -571,12 +560,13 @@ let props: INodeProperties[] = [
 						type: 'boolean',
 						default: true,
 						noDataExpression: true,
-						description: 'Whether the value must match the field exactly, or just be contained within the field',
+						description:
+							'Whether the value must match the field exactly, or just be contained within the field',
 						displayOptions: {
 							show: {
 								strategy: ['Filter'],
-							}
-						}
+							},
+						},
 					},
 					{
 						displayName: 'Case Sensitive',
@@ -584,21 +574,301 @@ let props: INodeProperties[] = [
 						type: 'boolean',
 						noDataExpression: true,
 						default: true,
-						description: 'Whether the value case must match the field\'s',
+						description: "Whether the value case must match the field's",
 						displayOptions: {
 							show: {
 								strategy: ['Filter'],
-							}
-						}
+							},
+						},
 					},
 				],
 			},
 		],
 	},
-]
+	// delete params
+	{
+		displayName: 'Request Method',
+		name: 'delete_requestMethod',
+		type: 'options',
+		noDataExpression: true,
+		options: [
+			{
+				name: 'DELETE',
+				value: 'DELETE',
+			},
+			{
+				name: 'GET',
+				value: 'GET',
+			},
+			{
+				name: 'HEAD',
+				value: 'HEAD',
+			},
+			{
+				name: 'OPTIONS',
+				value: 'OPTIONS',
+			},
+			{
+				name: 'PATCH',
+				value: 'PATCH',
+			},
+			{
+				name: 'POST',
+				value: 'POST',
+			},
+			{
+				name: 'PUT',
+				value: 'PUT',
+			},
+		],
+		default: 'GET',
+		description: 'The request method to use',
+	},
+	{
+		displayName: 'Path',
+		name: 'delete_path',
+		type: 'string',
+		default: '',
+		placeholder: '/url_path',
+		description:
+			"The URL path to make the request to. This value is appended to the base `host` configured in the workspace's Client Config node.",
+	},
+	{
+		displayName: 'Raw Body?',
+		name: 'delete_bodyRaw',
+		type: 'boolean',
+		noDataExpression: true,
+		default: false,
+		description:
+			'Whether the body parameter should be set via the value-key pair UI or as a raw string value',
+		displayOptions: {
+			show: {
+				requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
+			},
+		},
+	},
+	{
+		displayName: 'Body Parameters',
+		name: 'delete_bodyParametersUi',
+		placeholder: 'Add Parameter',
+		type: 'fixedCollection',
+		typeOptions: {
+			multipleValues: true,
+		},
+		displayOptions: {
+			show: {
+				requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
+				bodyRaw: [false],
+			},
+		},
+		description: 'The body parameter to send',
+		default: {},
+		options: [
+			{
+				name: 'parameter',
+				displayName: 'Parameter',
+				values: [
+					{
+						displayName: 'Name',
+						name: 'name',
+						type: 'string',
+						default: '',
+						description: 'Name of the parameter',
+					},
+					{
+						displayName: 'Value',
+						name: 'value',
+						type: 'string',
+						default: '',
+						description: 'Value of the parameter',
+					},
+				],
+			},
+		],
+	},
+	{
+		displayName: 'Data Path',
+		name: 'delete_dataPath',
+		type: 'string',
+		noDataExpression: true,
+		default: '',
+		placeholder: '',
+		description: 'Dot delimited JSON path to extract data from response body',
+	},
+	{
+		displayName: 'Body - Raw',
+		name: 'delete_bodyParametersRaw',
+		type: 'json',
+		displayOptions: {
+			show: {
+				requestMethod: ['PATCH', 'POST', 'PUT', 'DELETE'],
+				bodyRaw: [true],
+			},
+		},
+		default: '',
+		description: 'Body as a raw string',
+	},
+
+	{
+		displayName: 'Headers',
+		name: 'delete_headerParametersUi',
+		placeholder: 'Add Header',
+		type: 'fixedCollection',
+		typeOptions: {
+			multipleValues: true,
+		},
+		displayOptions: {},
+		description: 'The headers to send',
+		default: {},
+		options: [
+			{
+				name: 'parameter',
+				displayName: 'Header',
+				values: [
+					{
+						displayName: 'Name',
+						name: 'name',
+						type: 'string',
+						default: '',
+						description: 'Name of the header',
+					},
+					{
+						displayName: 'Value',
+						name: 'value',
+						type: 'string',
+						default: '',
+						description: 'Value to set for the header',
+					},
+				],
+			},
+		],
+	},
+
+	{
+		displayName: 'Query Parameters',
+		name: 'delete_queryParametersUi',
+		placeholder: 'Add Parameter',
+		type: 'fixedCollection',
+		typeOptions: {
+			multipleValues: true,
+		},
+		displayOptions: {},
+		description: 'The query parameter to send',
+		default: {},
+		options: [
+			{
+				name: 'parameter',
+				displayName: 'Parameter',
+				values: [
+					{
+						displayName: 'Name',
+						name: 'name',
+						type: 'string',
+						default: '',
+						description: 'Name of the parameter',
+					},
+					{
+						displayName: 'Value',
+						name: 'value',
+						type: 'string',
+						default: '',
+						description: 'Value of the parameter',
+					},
+				],
+			},
+		],
+	},
+	{
+		displayName: 'Postprocessors',
+		name: 'delete_postprocessors',
+		placeholder: 'Add Postprocessor',
+		type: 'fixedCollection',
+		typeOptions: {
+			multipleValues: true,
+		},
+		displayOptions: {},
+		description: 'The postprocessors to use to process the HTTP response data',
+		default: {},
+		options: [
+			{
+				name: 'postprocessor',
+				displayName: 'Postprocessor',
+				values: [
+					{
+						displayName: 'Strategy',
+						name: 'strategy',
+						type: 'options',
+						noDataExpression: true,
+						options: [
+							{
+								name: 'Filter',
+								value: 'Filter',
+							},
+						],
+						default: 'Filter',
+						description: 'Postprocessing strategy to use',
+					},
+					{
+						displayName: 'Field',
+						name: 'field',
+						type: 'string',
+						noDataExpression: true,
+						default: '',
+						description: 'Field to filter on',
+						displayOptions: {
+							show: {
+								strategy: ['Filter'],
+							},
+						},
+					},
+					{
+						displayName: 'Value',
+						name: 'value',
+						type: 'string',
+						default: '',
+						description: 'Value to filter',
+						displayOptions: {
+							show: {
+								strategy: ['Filter'],
+							},
+						},
+					},
+					{
+						displayName: 'Exact Match',
+						name: 'exact',
+						type: 'boolean',
+						default: true,
+						noDataExpression: true,
+						description:
+							'Whether the value must match the field exactly, or just be contained within the field',
+						displayOptions: {
+							show: {
+								strategy: ['Filter'],
+							},
+						},
+					},
+					{
+						displayName: 'Case Sensitive',
+						name: 'case_sensitive',
+						type: 'boolean',
+						noDataExpression: true,
+						default: true,
+						description: "Whether the value case must match the field's",
+						displayOptions: {
+							show: {
+								strategy: ['Filter'],
+							},
+						},
+					},
+				],
+			},
+		],
+	},
+];
 
 export class HttpRequest implements INodeType {
 	description: INodeTypeDescription = {
+		documentationUrl: 'https://ethyca.github.io/fides/2.0.0/saas_connectors/saas_config/#endpoints',
 		displayName: 'HTTP Request',
 		name: 'httpRequest',
 		icon: 'fa:at',

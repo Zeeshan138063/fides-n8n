@@ -3,6 +3,7 @@ import { INodeExecutionData, INodeType, INodeTypeDescription } from 'n8n-workflo
 
 export class IdentityParams implements INodeType {
 	description: INodeTypeDescription = {
+		documentationUrl: 'https://ethyca.github.io/fides/2.0.0/guides/query_execution/',
 		displayName: 'Identity Params',
 		name: 'identityParams',
 		icon: 'fa:user',

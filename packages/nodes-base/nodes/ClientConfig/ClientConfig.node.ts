@@ -21,6 +21,8 @@ interface IOptionDataParameters {
 
 export class ClientConfig implements INodeType {
 	description: INodeTypeDescription = {
+		documentationUrl:
+			'https://ethyca.github.io/fides/2.0.0/saas_connectors/saas_config/#client-config',
 		displayName: 'Client Config',
 		name: 'clientConfig',
 		icon: 'file:ClientConfig.svg',

@@ -55,6 +55,7 @@
 				</template>
 			</i18n>
 		</div>
+
 		<div class="node-parameters-wrapper" v-if="node && nodeValid">
 			<div v-show="openPanel === 'params'">
 				<node-webhooks
@@ -86,8 +87,8 @@
 						)"
 					/>
 				</div>
-
 			</div>
+
 			<div v-show="openPanel === 'fidesUpdateParams'">
 				<node-webhooks
 					:node="node"
@@ -124,6 +125,44 @@
 				</div>
 
 			</div>
+
+			<div v-show="openPanel === 'fidesDeleteParams'">
+				<node-webhooks
+					:node="node"
+					:nodeType="nodeType"
+				/>
+				<node-webhooks
+					:node="node"
+					:nodeType="nodeType"
+				/>
+				<parameter-input-list
+					:parameters="parametersFidesDelete"
+					:hideDelete="true"
+					:nodeValues="nodeValues" path="parameters" @valueChanged="valueChanged"
+					@activate="onWorkflowActivate"
+				>
+					<node-credentials
+						:node="node"
+						@credentialSelected="credentialSelected"
+					/>
+				</parameter-input-list>
+				<div v-if="parametersNoneSetting.length === 0" class="no-parameters">
+					<n8n-text>
+						{{ $locale.baseText('nodeSettings.thisNodeDoesNotHaveAnyParameters') }}
+					</n8n-text>
+				</div>
+
+				<div v-if="isCustomApiCallSelected(nodeValues)" class="parameter-item parameter-notice">
+					<n8n-notice
+						:content="$locale.baseText(
+							'nodeSettings.useTheHttpRequestNode',
+							{ interpolate: { nodeTypeDisplayName: nodeType.displayName } }
+						)"
+					/>
+				</div>
+
+			</div>
+
 			<div v-show="openPanel === 'settings'">
 				<parameter-input-list :parameters="parametersSetting" :nodeValues="nodeValues" path="parameters" @valueChanged="valueChanged" />
 				<parameter-input-list :parameters="nodeSettings" :hideDelete="true" :nodeValues="nodeValues" path="" @valueChanged="valueChanged" />
@@ -229,14 +268,20 @@ export default mixins(
 			},
 			parametersNoneSetting (): INodeProperties[] {
 				return this.parameters.filter((item) => {
-					return !item.isNodeSetting && !item.name.includes("update_");
+					return !item.isNodeSetting && !item.name.includes("update_") && !item.name.includes("delete_");
 				});
 			},
 			parametersFidesUpdate (): INodeProperties[] {
 				return this.parameters.filter((item) => {
 					return !item.isNodeSetting && item.name.includes("update_")
 				});
-				
+
+			},
+			parametersFidesDelete (): INodeProperties[] {
+				return this.parameters.filter((item) => {
+					return !item.isNodeSetting && item.name.includes("delete_")
+				});
+
 			},
 			parameters (): INodeProperties[] {
 				if (this.nodeType === null) {
@@ -661,6 +706,9 @@ export default mixins(
 				});
 				(this.eventBus as Vue).$on('fidesUpdateParams', () => {
 					this.openPanel = 'fidesUpdateParams';
+				});
+				(this.eventBus as Vue).$on('fidesDeleteParams', () => {
+					this.openPanel = 'fidesDeleteParams';
 				});
 			}
 		},
