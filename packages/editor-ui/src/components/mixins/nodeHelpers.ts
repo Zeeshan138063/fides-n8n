@@ -396,7 +396,17 @@ export const nodeHelpers = mixins(
 				if (!connectionsData || !connectionsData.hasOwnProperty('main') || connectionsData.main === undefined || connectionsData.main.length < outputIndex || connectionsData.main[outputIndex] === null) {
 					return [];
 				}
-				return connectionsData.main[outputIndex] as INodeExecutionData[];
+
+				// filter out fidesNodeConfig
+				const inputData = connectionsData.main[outputIndex]!
+				const returnData: INodeExecutionData[] = [];
+				for (let i = 0; i < inputData.length; i++) {
+					if (!inputData[i].hasOwnProperty('fidesNodeConfig')) {
+						returnData.push(inputData[i]);
+					}
+				}
+
+				return returnData;
 			},
 
 			// Returns all the binary data of all the entries
