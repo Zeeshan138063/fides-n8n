@@ -1,204 +1,361 @@
 {
-  "name": "Zendesk",
-  "nodes": [
-    {
-      "parameters": {},
-      "name": "Start",
-      "type": "n8n-nodes-base.start",
-      "typeVersion": 1,
-      "position": [
-        240,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpBasicAuth",
-        "url": "=https://ethyca-test.zendesk.com/api/v2/users/{{$json[\"id\"]}}/tickets/requested.json",
-        "options": {},
-        "queryParametersUi": {
-          "parameter": [
-            {
-              "name": "page[size]",
-              "value": "10"
-            },
-            {},
-            {}
-          ]
-        }
-      },
-      "name": "GET tickets",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 2,
-      "position": [
-        880,
-        420
-      ],
-      "credentials": {
-        "httpBasicAuth": {
-          "id": "1",
-          "name": "Zendesk Authentication"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "fieldToSplitOut": "=tickets",
-        "options": {}
-      },
-      "name": "tickets",
-      "type": "n8n-nodes-base.itemLists",
-      "typeVersion": 1,
-      "position": [
-        1100,
-        420
-      ]
-    },
-    {
-      "parameters": {
-        "fieldToSplitOut": "identities",
-        "options": {}
-      },
-      "name": "user_identities",
-      "type": "n8n-nodes-base.itemLists",
-      "typeVersion": 1,
-      "position": [
-        1080,
-        160
-      ]
-    },
-    {
-      "parameters": {
-        "fieldToSplitOut": "users",
-        "options": {}
-      },
-      "name": "user_list",
-      "type": "n8n-nodes-base.itemLists",
-      "typeVersion": 1,
-      "position": [
-        660,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpBasicAuth",
-        "url": "=https://ethyca-test.zendesk.com/api/v2/users/search.json?query=connectors+zendesk+sar@ethyca.com {{$node[\"GET user_identities\"].parameter[\"allowUnauthorizedCerts\"]}}",
-        "jsonParameters": "={{false}} {{undefined}}",
-        "options": {
-          "ignoreResponseCode": true
-        }
-      },
-      "name": "users",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 2,
-      "position": [
-        460,
-        300
-      ],
-      "credentials": {
-        "httpBasicAuth": {
-          "id": "1",
-          "name": "Zendesk Authentication"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpBasicAuth",
-        "url": "=https://ethyca-test.zendesk.com/api/v2/users/{{$json[\"id\"]}}/identities.json",
-        "options": {},
-        "queryParametersUi": {
-          "parameter": [
-            {
-              "name": "page[size]",
-              "value": "10"
-            }
-          ]
-        }
-      },
-      "name": "GET user_identities",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 2,
-      "position": [
-        880,
-        160
-      ],
-      "credentials": {
-        "httpBasicAuth": {
-          "id": "1",
-          "name": "Zendesk Authentication"
-        }
-      }
-    }
-  ],
-  "connections": {
-    "user_list": {
-      "main": [
-        [
-          {
-            "node": "GET user_identities",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "GET tickets",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "users": {
-      "main": [
-        [
-          {
-            "node": "user_list",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Start": {
-      "main": [
-        [
-          {
-            "node": "users",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "GET tickets": {
-      "main": [
-        [
-          {
-            "node": "tickets",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "GET user_identities": {
-      "main": [
-        [
-          {
-            "node": "user_identities",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    }
-  },
-  "active": false,
-  "settings": {},
-  "id": 1,
-  "tags": []
+	"name": "Zendesk",
+	"nodes": [
+		{
+			"parameters": {
+				"notice": ""
+			},
+			"id": "d6b15da0-9a9d-4aa0-89d7-ed8db7881900",
+			"name": "Start",
+			"type": "n8n-nodes-base.start",
+			"typeVersion": 1,
+			"position": [140, 220]
+		},
+		{
+			"parameters": {
+				"email": "connectors+zendesk+sar@ethyca.com",
+				"phoneNumber": ""
+			},
+			"id": "debf54bd-6733-44c9-bfe4-0ae6fc185ab2",
+			"name": "Identity Params",
+			"type": "n8n-nodes-base.identityParams",
+			"typeVersion": 2,
+			"position": [380, 220]
+		},
+		{
+			"parameters": {
+				"connectorParams": {
+					"parameter": [
+						{
+							"name": "domain",
+							"defaultValue": "",
+							"value": "ethyca-test.zendesk.com",
+							"paramOptions": {},
+							"multiselectEnabled": false
+						},
+						{
+							"name": "username",
+							"defaultValue": "",
+							"value": "connectors@ethyca.com/token",
+							"paramOptions": {},
+							"multiselectEnabled": false
+						},
+						{
+							"name": "api_key",
+							"defaultValue": "",
+							"value": "** REDACTED **",
+							"paramOptions": {},
+							"multiselectEnabled": false
+						},
+						{
+							"name": "page_size",
+							"defaultValue": "20",
+							"value": "20",
+							"paramOptions": {},
+							"multiselectEnabled": false
+						}
+					]
+				}
+			},
+			"id": "ff2f0841-c60f-4697-88cd-2999b475192a",
+			"name": "Connector Params",
+			"type": "n8n-nodes-base.connectorParams",
+			"typeVersion": 2,
+			"position": [600, 220]
+		},
+		{
+			"parameters": {
+				"protocol": "https",
+				"host": "={{$connectorParams[\"domain\"]}}",
+				"authentication": "basic",
+				"username": "={{$connectorParams[\"username\"]}}",
+				"password": "={{$connectorParams[\"api_key\"]}}"
+			},
+			"id": "fd5541ac-86d7-4d38-acb5-b01186c7d394",
+			"name": "Client Config",
+			"type": "n8n-nodes-base.clientConfig",
+			"typeVersion": 2,
+			"position": [820, 220]
+		},
+		{
+			"parameters": {
+				"requestMethod": "GET",
+				"path": "/api/v2/users/search.json",
+				"dataPath": "users",
+				"headerParametersUi": {},
+				"queryParametersUi": {
+					"parameter": [
+						{
+							"name": "query",
+							"value": "={{$identity[\"email\"]}}"
+						}
+					]
+				},
+				"postprocessors": {},
+				"update_requestMethod": "GET",
+				"update_path": "",
+				"update_dataPath": "",
+				"update_headerParametersUi": {},
+				"update_queryParametersUi": {},
+				"update_postprocessors": {},
+				"delete_requestMethod": "GET",
+				"delete_path": "",
+				"delete_dataPath": "",
+				"delete_headerParametersUi": {},
+				"delete_queryParametersUi": {},
+				"delete_postprocessors": {}
+			},
+			"id": "55cac874-4ac2-46db-b9d3-1e95aa91d888",
+			"name": "User",
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 2,
+			"position": [1040, 220]
+		},
+		{
+			"parameters": {
+				"requestMethod": "GET",
+				"path": "=/api/v2/users/{{$node[\"User\"].json[\"id\"]}}/identities.json",
+				"dataPath": "identities",
+				"headerParametersUi": {},
+				"queryParametersUi": {
+					"parameter": [
+						{
+							"name": "page[size]",
+							"value": "={{$connectorParams[\"page_size\"]}}"
+						}
+					]
+				},
+				"postprocessors": {},
+				"update_requestMethod": "GET",
+				"update_path": "",
+				"update_dataPath": "",
+				"update_headerParametersUi": {},
+				"update_queryParametersUi": {},
+				"update_postprocessors": {},
+				"delete_requestMethod": "GET",
+				"delete_path": "",
+				"delete_dataPath": "",
+				"delete_headerParametersUi": {},
+				"delete_queryParametersUi": {},
+				"delete_postprocessors": {}
+			},
+			"id": "d4edbd82-2b3a-4d6f-aa1b-61c64f5aad56",
+			"name": "User Identities",
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 2,
+			"position": [1260, 100]
+		},
+		{
+			"parameters": {
+				"requestMethod": "GET",
+				"path": "=/api/v2/users/{{$node[\"User\"].json[\"id\"]}}/tickets/requested.json",
+				"dataPath": "tickets",
+				"headerParametersUi": {},
+				"queryParametersUi": {},
+				"postprocessors": {},
+				"update_requestMethod": "GET",
+				"update_path": "",
+				"update_dataPath": "",
+				"update_headerParametersUi": {},
+				"update_queryParametersUi": {},
+				"update_postprocessors": {},
+				"delete_requestMethod": "GET",
+				"delete_path": "",
+				"delete_dataPath": "",
+				"delete_headerParametersUi": {},
+				"delete_queryParametersUi": {},
+				"delete_postprocessors": {}
+			},
+			"id": "2bf1f8fb-719b-41f1-92ea-1d875ac0d17f",
+			"name": "Tickets",
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 2,
+			"position": [1260, 360]
+		},
+		{
+			"parameters": {
+				"requestMethod": "GET",
+				"path": "=/api/v2/tickets/{{$node[\"Tickets\"].json[\"id\"]}}/comments.json",
+				"dataPath": "comments",
+				"headerParametersUi": {},
+				"queryParametersUi": {
+					"parameter": [
+						{
+							"name": "page[size]",
+							"value": "={{$connectorParams[\"page_size\"]}}"
+						}
+					]
+				},
+				"postprocessors": {},
+				"update_requestMethod": "GET",
+				"update_path": "",
+				"update_dataPath": "",
+				"update_headerParametersUi": {},
+				"update_queryParametersUi": {},
+				"update_postprocessors": {},
+				"delete_requestMethod": "GET",
+				"delete_path": "",
+				"delete_dataPath": "",
+				"delete_headerParametersUi": {},
+				"delete_queryParametersUi": {},
+				"delete_postprocessors": {}
+			},
+			"id": "5fd96b2b-53c2-4342-a7a3-b2cbf6a47746",
+			"name": "Ticket Comments",
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 2,
+			"position": [1480, 360]
+		},
+		{
+			"parameters": {
+				"requestMethod": "GET",
+				"path": "/api/v2/users/search.json",
+				"dataPath": "",
+				"headerParametersUi": {},
+				"queryParametersUi": {
+					"parameter": [
+						{
+							"name": "query",
+							"value": "test@ethyca.com"
+						}
+					]
+				},
+				"postprocessors": {},
+				"update_requestMethod": "GET",
+				"update_path": "",
+				"update_dataPath": "",
+				"update_headerParametersUi": {},
+				"update_queryParametersUi": {},
+				"update_postprocessors": {},
+				"delete_requestMethod": "GET",
+				"delete_path": "",
+				"delete_dataPath": "",
+				"delete_headerParametersUi": {},
+				"delete_queryParametersUi": {},
+				"delete_postprocessors": {}
+			},
+			"id": "dbe8420a-f81b-4754-a727-050fe66fdc6f",
+			"name": "Test",
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 2,
+			"position": [1040, 540]
+		}
+	],
+	"pinData": {},
+	"connections": {
+		"Start": {
+			"main": [
+				[
+					{
+						"node": "Identity Params",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Identity Params": {
+			"main": [
+				[
+					{
+						"node": "Connector Params",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Connector Params": {
+			"main": [
+				[
+					{
+						"node": "Client Config",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Client Config": {
+			"main": [
+				[
+					{
+						"node": "User",
+						"type": "main",
+						"index": 0
+					},
+					{
+						"node": "Test",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"User": {
+			"main": [
+				[
+					{
+						"node": "Tickets",
+						"type": "main",
+						"index": 0
+					},
+					{
+						"node": "User Identities",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Tickets": {
+			"main": [
+				[
+					{
+						"node": "Ticket Comments",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"active": false,
+	"settings": {
+		"timezone": "America/Los_Angeles",
+		"saveExecutionProgress": "DEFAULT"
+	},
+	"fidesParameterData": {
+		"identity": {
+			"email": "connectors+zendesk+sar@ethyca.com",
+			"phoneNumber": ""
+		},
+		"connectorParams": [
+			{
+				"name": "domain",
+				"value": "ethyca-test.zendesk.com",
+				"defaultValue": ""
+			},
+			{
+				"name": "username",
+				"value": "connectors@ethyca.com/token",
+				"defaultValue": ""
+			},
+			{
+				"name": "api_key",
+				"value": "** REDACTED **",
+				"defaultValue": ""
+			},
+			{
+				"name": "page_size",
+				"value": "20",
+				"defaultValue": "20"
+			}
+		]
+	},
+	"id": 2,
+	"meta": {
+		"instanceId": "dc0a145401cf9f20dd9a5c87a998498cbac00590dd9d0a2423c700b1df04673f"
+	},
+	"tags": []
 }

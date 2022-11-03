@@ -18,25 +18,38 @@ class Workflow:
         nodes = data["nodes"]
 
         self.name = data["name"]
-        self.connector_params = self._get_node_by_type(nodes, NodeType.connector_params)  # type: ignore
-        self.client_config = self._get_node_by_type(nodes, NodeType.client_config)  # type: ignore
-        self.http_requests = self._get_nodes_by_type(nodes, NodeType.http_request)  # type: ignore
+        self.connector_params = self._get_node_by_type(nodes, NodeType.connector_params)
+        self.client_config = self._get_node_by_type(nodes, NodeType.client_config)
+        self.http_requests = self._get_nodes_by_type(nodes, NodeType.http_request)
 
     def _get_node_by_type(
         self, nodes: Dict[str, Any], type: NodeType
     ) -> Optional[Node]:
         """Find a single node by type"""
 
-        return next(self._get_nodes_by_type(nodes, type), None)
+        found: List[Node] = self._get_nodes_by_type(nodes, type)
+        return found[0] if len(found) else None
 
     @staticmethod
-    def _get_nodes_by_type(nodes: Dict[str, Any], type: NodeType) -> Iterator:
+    def _get_nodes_by_type(nodes: Dict[str, Any], type: NodeType) -> List[Node]:
         """Return list of filtered nodes"""
 
-        return (type.model(node) for node in nodes if node["type"] == type.name)  # type: ignore
+        return [type.model(node) for node in nodes if node["type"] == type.name]
 
     def to_fides_config(self) -> Dict[str, Any]:
         """Generates a complete Fides SaaS config from an n8n workflow"""
+
+        test_request: Optional[HttpRequest] = next(
+            (
+                http_request
+                for http_request in self.http_requests
+                if http_request.name.lower() == "test"
+            ),
+            None,
+        )
+
+        if not test_request:
+            raise Exception("Workflow did not specify a test request")
 
         return {
             "saas_config": {
@@ -47,9 +60,11 @@ class Workflow:
                 "version": "0.1.0",
                 "connector_params": self.connector_params.to_fides_config(),
                 "client_config": self.client_config.to_fides_config(),
+                "test_request": test_request.to_fides_config()["requests"]["read"],
                 "endpoints": [
                     http_request.to_fides_config()
                     for http_request in self.http_requests
+                    if http_request.name.lower() != "test"
                 ],
             }
         }
