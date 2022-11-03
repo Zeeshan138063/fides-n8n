@@ -1,29 +1,22 @@
 import { IExecuteFunctions } from 'n8n-core';
-import {
-	INodeExecutionData,
-	INodeType,
-	INodeTypeDescription,
-	
-} from 'n8n-workflow';
-
+import { INodeExecutionData, INodeType, INodeTypeDescription } from 'n8n-workflow';
 
 export class IdentityParams implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Identity Params',
 		name: 'identityParams',
-		icon: 'fa:at',
+		icon: 'fa:user',
 		group: ['input'],
 		version: [1, 2],
 		subtitle: '',
 		description: 'Identity Params',
 		defaults: {
 			name: 'Identity Params',
-			color: '#2200DD',
+			color: '#FF6D5A',
 		},
 		inputs: ['main'],
 		outputs: ['main'],
-		credentials: [
-		],
+		credentials: [],
 		maxNodes: 1,
 		properties: [
 			// ----------------------------------
@@ -36,7 +29,7 @@ export class IdentityParams implements INodeType {
 				noDataExpression: true,
 				default: '',
 				type: 'string',
-				description: "An email identity value to use for execution testing"
+				description: 'An email identity value to use for execution testing',
 			},
 			{
 				displayName: 'Phone Number',
@@ -45,7 +38,7 @@ export class IdentityParams implements INodeType {
 				noDataExpression: true,
 				default: '',
 				type: 'string',
-				description: "A phone number identity value to use for execution testing"
+				description: 'A phone number identity value to use for execution testing',
 			},
 		],
 	};

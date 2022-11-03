@@ -17,7 +17,6 @@ import { get, isEqual } from 'lodash';
 
 import {
 	FidesClientConfig,
-
 	FidesNodeConfigExecutionData,
 	IContextObject,
 	INode,
@@ -35,7 +34,6 @@ import {
 	INodeType,
 	INodeVersionedType,
 	instanceOfClientConfig,
-
 	instanceOfNodeConfigExecutionData,
 	IParameterDependencies,
 	IRunExecutionData,

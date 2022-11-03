@@ -1,8 +1,9 @@
-from collections import namedtuple
+from collections import defaultdict, namedtuple
 from enum import Enum
 from json import dumps
 from typing import Any, Dict, List
 
+import yaml
 from models.authentication import Authentication, AuthenticationType
 from models.fides_config_element import FidesConfigElement
 from utils.fides_config_utils import (
@@ -10,6 +11,17 @@ from utils.fides_config_utils import (
     process_field_params,
     process_filter_value,
 )
+
+
+class literal_string(str):
+    pass
+
+
+def literal_string_representer(dumper, data):
+    return dumper.represent_scalar("tag:yaml.org,2002:str", data, style="|")
+
+
+yaml.add_representer(literal_string, literal_string_representer)
 
 
 class Node(FidesConfigElement):
@@ -73,7 +85,7 @@ class HttpRequest(Node):
         if postprocessors:
             self.postprocessors = [
                 {
-                    "strategy": postprocessor["strategy"],
+                    "strategy": postprocessor["strategy"].lower(),
                     "configuration": {
                         "field": postprocessor["field"],
                         "exact": postprocessor["exact"],
@@ -98,7 +110,7 @@ class HttpRequest(Node):
         if hasattr(self, "headers"):
             read_request["headers"] = self.headers  # type: ignore
         if hasattr(self, "body"):
-            read_request["body"] = self.body
+            read_request["body"] = literal_string(self.body + "\n")
         if hasattr(self, "postprocessors"):
             read_request["postprocessors"] = self.postprocessors
         if self.param_values:

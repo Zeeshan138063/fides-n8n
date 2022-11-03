@@ -292,10 +292,6 @@ export default mixins(genericHelpers)
 	}
 }
 
-.fixed-collection-parameter {
-	padding-left: var(--spacing-s);
-}
-
 .fixed-collection-parameter-property {
 	margin: var(--spacing-xs) 0;
 }
@@ -328,6 +324,10 @@ export default mixins(genericHelpers)
 			}
 		}
 	}
+}
+
+.parameter-item.no-display-name {
+	padding-left: var(--spacing-s) !important;
 }
 
 .no-display-name {

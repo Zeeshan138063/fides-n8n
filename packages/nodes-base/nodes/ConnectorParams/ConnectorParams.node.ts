@@ -5,7 +5,7 @@ export class ConnectorParams implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Connector Params',
 		name: 'connectorParams',
-		icon: 'fa:at',
+		icon: 'file:ConnectorParams.svg',
 		group: ['input'],
 		version: [1, 2],
 		subtitle: '',
@@ -52,7 +52,7 @@ export class ConnectorParams implements INodeType {
 								description: 'Default value to set for the parameter',
 							},
 							{
-								displayName: 'N8N Execution Value',
+								displayName: 'Workflow Execution Value',
 								name: 'value',
 								type: 'string',
 								noDataExpression: true,
