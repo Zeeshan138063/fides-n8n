@@ -905,15 +905,15 @@ let props: INodeProperties[] = [
 export class HttpRequest implements INodeType {
 	description: INodeTypeDescription = {
 		documentationUrl: 'https://ethyca.github.io/fides/2.0.0/saas_connectors/saas_config/#endpoints',
-		displayName: 'HTTP Request',
+		displayName: 'Endpoint',
 		name: 'httpRequest',
 		icon: 'fa:at',
 		group: ['input'],
 		version: [1, 2],
 		subtitle: '',
-		description: 'Makes an HTTP request and returns the response data',
+		description: 'Makes an HTTP request to the specified endpoint and returns the response data',
 		defaults: {
-			name: 'HTTP Request',
+			name: 'Endpoint',
 			color: '#2200DD',
 		},
 		inputs: ['main'],
