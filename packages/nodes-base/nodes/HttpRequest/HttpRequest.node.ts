@@ -131,6 +131,15 @@ let props: INodeProperties[] = [
 		],
 	},
 	{
+		displayName: 'Is Test Request?',
+		name: 'testRequest',
+		type: 'boolean',
+		noDataExpression: true,
+		default: false,
+		placeholder: '',
+		description: 'Whether the node is a test request node',
+	},
+	{
 		displayName: 'Data Path',
 		name: 'dataPath',
 		type: 'string',

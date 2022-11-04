@@ -43,7 +43,7 @@ class Workflow:
             (
                 http_request
                 for http_request in self.http_requests
-                if http_request.name.lower() == "test"
+                if http_request.test_request
             ),
             None,
         )
@@ -64,7 +64,7 @@ class Workflow:
                 "endpoints": [
                     http_request.to_fides_config()
                     for http_request in self.http_requests
-                    if http_request.name.lower() != "test"
+                    if not http_request.test_request
                 ],
             }
         }

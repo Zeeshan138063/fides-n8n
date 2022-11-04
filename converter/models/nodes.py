@@ -40,6 +40,7 @@ class HttpRequest(Node):
         super().__init__(node)
         self.param_values = []
         self.method = node["parameters"].get("requestMethod", "GET")
+        self.test_request = node["parameters"].get("testRequest", False)
         self.path = process_field_params(node["parameters"]["path"], self.param_values)
         self.data_path = node["parameters"].get("dataPath", "")
         query_params_ui = node["parameters"].get("queryParametersUi", {})
