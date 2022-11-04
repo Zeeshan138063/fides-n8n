@@ -300,7 +300,6 @@ export class WorkflowDataProxy {
 		runIndex?: number,
 	): INodeExecutionData[] {
 		const that = this;
-
 		let executionData: INodeExecutionData[];
 		if (!shortSyntax) {
 			// Long syntax got used to return data from node in path
@@ -352,7 +351,7 @@ export class WorkflowDataProxy {
 			// Check from which output to read the data.
 			// Depends on how the nodes are connected.
 			// (example "IF" node. If node is connected to "true" or to "false" output)
-			if (outputIndex === undefined) {
+			if (outputIndex === undefined && that.activeNodeName !== nodeName) {
 				const nodeConnection = that.workflow.getNodeConnectionIndexes(
 					that.activeNodeName,
 					nodeName,

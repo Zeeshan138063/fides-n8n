@@ -515,6 +515,7 @@ export default mixins(
 
 				let tempOutputData: IVariableSelectorOption[] | null | undefined = []
 
+				// add in output data from parent nodes
 				if (parentNodes.length) {
 					for (const parentNode of parentNodes){
 						// Add input data from all parent nodes
@@ -523,6 +524,10 @@ export default mixins(
 						tempOutputData.push.apply(tempOutputData, this.getNodeRunDataOutput(parentNode, runData, filterText, itemIndex, 0, 'main', outputIndex, false) as IVariableSelectorOption[])
 					}
 				}
+
+				// also add in output data from current node
+				// TODO - figure out how to determine node tab state, and only show if we're on update/delete tab!
+				tempOutputData.push.apply(tempOutputData, this.getNodeRunDataOutput(activeNode.name, runData, filterText, itemIndex, 0, 'main', 0, false) as IVariableSelectorOption[]);
 
 				if (tempOutputData && tempOutputData.length > 0) {
 					returnData.push(
@@ -562,7 +567,7 @@ export default mixins(
 					returnData.push({
 						name: this.$locale.baseText('variableSelector.connectorParams'),
 						options: this.sortOptions(connectorParamData)
-					})
+					});
 
 				}
 
