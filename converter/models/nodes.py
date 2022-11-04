@@ -41,6 +41,7 @@ class HttpRequest(Node):
         self.param_values = []
         self.method = node["parameters"].get("requestMethod", "GET")
         self.test_request = node["parameters"].get("testRequest", False)
+        self.ignore_errors = node["parameters"].get("ignoreErrors", False)
         self.path = process_field_params(node["parameters"]["path"], self.param_values)
         self.data_path = node["parameters"].get("dataPath", "")
         query_params_ui = node["parameters"].get("queryParametersUi", {})
@@ -106,6 +107,8 @@ class HttpRequest(Node):
         read_request = {"method": self.method, "path": self.path}
         if self.data_path:
             read_request["data_path"] = self.data_path
+        if self.ignore_errors:
+            read_request["ignore_errors"] = True
         if hasattr(self, "query_params"):
             read_request["query_params"] = self.query_params  # type: ignore
         if hasattr(self, "headers"):
