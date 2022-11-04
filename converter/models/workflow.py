@@ -12,15 +12,24 @@ class Workflow:
     client_config: ClientConfig
     http_requests: List[HttpRequest]
 
-    def __init__(self, filename: str):
+    def __init__(self, data: Dict[str, Any]):
         # load the n8n workflow into a JSON object
-        data: Dict[str, Any] = json.load(open(filename))
         nodes = data["nodes"]
 
         self.name = data["name"]
         self.connector_params = self._get_node_by_type(nodes, NodeType.connector_params)
         self.client_config = self._get_node_by_type(nodes, NodeType.client_config)
         self.http_requests = self._get_nodes_by_type(nodes, NodeType.http_request)
+
+    @classmethod
+    def from_file(cls, filename: str):
+        data: Dict[str, Any] = json.load(open(filename))
+        return cls(data)
+
+    @classmethod
+    def from_json(cls, input: str):
+        data: Dict[str, Any] = json.loads(input)
+        return cls(data)
 
     def _get_node_by_type(
         self, nodes: Dict[str, Any], type: NodeType

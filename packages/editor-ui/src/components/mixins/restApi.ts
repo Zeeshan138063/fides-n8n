@@ -177,6 +177,11 @@ export const restApi = Vue.extend({
 				getBinaryBufferString: (dataPath: string): Promise<string> => {
 					return self.restApi().makeRestApiRequest('GET', `/data/${dataPath}`);
 				},
+
+				// Returns the SaaS config
+				getSaasConfig: (workflowId: string) : Promise<string> => {
+					return self.restApi().makeRestApiRequest('GET', `/workflows/${workflowId}/saas-config`);
+				},
 			};
 		},
 	},

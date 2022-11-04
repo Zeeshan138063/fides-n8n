@@ -31,6 +31,7 @@ import { InternalHooksManager } from '../InternalHooksManager';
 import { externalHooks } from '../Server';
 import type { WorkflowRequest } from '../requests';
 import { isBelowOnboardingThreshold } from '../WorkflowHelpers';
+import { spawnSync } from 'child_process';
 
 const activeWorkflowRunner = ActiveWorkflowRunner.getInstance();
 export const workflowsController = express.Router();
@@ -302,6 +303,58 @@ workflowsController.get(
 			id: id.toString(),
 			...rest,
 		};
+	}),
+);
+
+/**
+ * GET /workflows/:id/saas-config
+ */
+workflowsController.get(
+	'/:id/saas-config',
+	ResponseHelper.send(async (req: WorkflowRequest.Get) => {
+		const { id: workflowId } = req.params;
+
+		let relations = ['workflow', 'workflow.tags'];
+
+		if (config.getEnv('workflowTagsDisabled')) {
+			relations = relations.filter((relation) => relation !== 'workflow.tags');
+		}
+
+		const shared = await Db.collections.SharedWorkflow.findOne({
+			relations,
+			where: whereClause({
+				user: req.user,
+				entityType: 'workflow',
+				entityId: workflowId,
+			}),
+		});
+
+		if (!shared) {
+			LoggerProxy.info('User attempted to access a workflow without permissions', {
+				workflowId,
+				userId: req.user.id,
+			});
+			throw new ResponseHelper.ResponseError(
+				`Workflow with ID "${workflowId}" could not be found.`,
+				undefined,
+				404,
+			);
+		}
+
+		const {
+			workflow: { id, ...rest },
+		} = shared;
+
+		const output = {
+			id: id.toString(),
+			...rest,
+		};
+
+		const converted_workflow = spawnSync('python3', [
+			'../../../converter/main.py',
+			JSON.stringify(output),
+		]);
+		return converted_workflow.stdout.toString();
 	}),
 );
 

@@ -320,6 +320,7 @@ export enum WORKFLOW_MENU_ACTIONS {
 	IMPORT_FROM_FILE = 'import-from-file',
 	SETTINGS = 'settings',
 	DELETE = 'delete',
+	DOWNLOAD_SAAS_CONFIG = 'download-saas-config'
 }
 
 /**

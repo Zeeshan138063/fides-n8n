@@ -99,7 +99,7 @@ import SaveButton from "@/components/SaveButton.vue";
 import TagsDropdown from "@/components/TagsDropdown.vue";
 import InlineTextEdit from "@/components/InlineTextEdit.vue";
 import BreakpointsObserver from "@/components/BreakpointsObserver.vue";
-import { IWorkflowDataUpdate, IWorkflowToShare } from "@/Interface";
+import { IWorkflowDataUpdate, IWorkflowDb, IWorkflowToShare } from "@/Interface";
 
 import { saveAs } from 'file-saver';
 import { titleChange } from "../mixins/titleChange";
@@ -165,9 +165,15 @@ export default mixins(workflowHelpers, titleChange).extend({
 		workflowMenuItems(): Array<{}> {
 			return [
 				{
+					id: WORKFLOW_MENU_ACTIONS.DOWNLOAD_SAAS_CONFIG,
+					label: this.$locale.baseText('menuActions.downloadSaasConfig'),
+					disabled: !this.onWorkflowPage || !this.currentWorkflow,
+				},
+				{
 					id: WORKFLOW_MENU_ACTIONS.DUPLICATE,
 					label: this.$locale.baseText('menuActions.duplicate'),
 					disabled: !this.onWorkflowPage || !this.currentWorkflow,
+					divided: true,
 				},
 				{
 					id: WORKFLOW_MENU_ACTIONS.DOWNLOAD,
@@ -306,6 +312,21 @@ export default mixins(workflowHelpers, titleChange).extend({
 		},
 		async onWorkflowMenuSelect(action: string): Promise<void> {
 			switch (action) {
+				case WORKFLOW_MENU_ACTIONS.DOWNLOAD_SAAS_CONFIG: {
+					const workflowData = await this.getWorkflowDataToSave();
+					const saasConfig: string = await this.restApi().getSaasConfig(workflowData.id!.toString());
+					console.log(saasConfig);
+					const blob = new Blob([saasConfig], {
+						type: 'text/plain',
+					});
+
+					let workflowName = this.$store.getters.workflowName || 'unsaved_workflow';
+					workflowName = workflowName.replace(/[^a-z0-9]/gi, '_');
+
+					this.$telemetry.track('User exported workflow', { workflow_id: workflowData.id });
+					saveAs(blob, workflowName + '.yaml');
+					break;
+				}
 				case WORKFLOW_MENU_ACTIONS.DUPLICATE: {
 					this.$store.dispatch('ui/openModal', DUPLICATE_MODAL_KEY);
 					break;
